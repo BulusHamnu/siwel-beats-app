@@ -7,6 +7,14 @@ const connection = env.REDIS_CONNECTION;
 const mainQueue = new Queue("main-queue", {
   prefix: "siwelbeat-app",
   connection,
+  defaultJobOptions: {
+    removeOnComplete: {
+      count: 10,
+    },
+    removeOnFail: {
+      count: 25,
+    },
+  },
 });
 
 export default mainQueue;

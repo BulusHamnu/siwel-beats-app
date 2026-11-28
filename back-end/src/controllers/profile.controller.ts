@@ -123,8 +123,6 @@ export const updateProfileAvatar = async (
             type: "exponential",
             delay: 2000,
           },
-          removeOnComplete: 1000,
-          removeOnFail: 5000,
         },
       );
     }

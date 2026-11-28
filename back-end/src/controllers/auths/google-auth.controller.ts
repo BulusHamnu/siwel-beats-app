@@ -4,7 +4,7 @@ import { type ApiResponse } from "../responseInterface.js";
 import logger from "../../utils/logger.js";
 import retriveGoogleUserPayload, {
   type userGooglePayload,
-} from "../../services/retriveGoogleUserPayload.js";
+} from "../../services/retrieveGoogleUserPayload.js";
 import User, { type UserInterface } from "../../models/user.schema.js";
 import { createNewUser } from "../../services/auth.service.js";
 import AppError, { ErrorCodes } from "../../errors/appError.js";

@@ -77,8 +77,6 @@ export const postTrack = async (
             type: "exponential",
             delay: 2000,
           },
-          removeOnComplete: 1000,
-          removeOnFail: 5000,
         },
       );
     }
@@ -256,8 +254,6 @@ export const updateTrack = async (
             type: "exponential",
             delay: 2000,
           },
-          removeOnComplete: 1000,
-          removeOnFail: 5000,
         },
       );
     }
@@ -323,8 +319,6 @@ export const downloadTrackFile = async (
           type: "exponential",
           delay: 2000,
         },
-        removeOnComplete: 1000,
-        removeOnFail: 5000,
       },
     );
 

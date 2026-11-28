@@ -473,8 +473,6 @@ export const updateTrack = async (
             type: "exponential",
             delay: 2000,
           },
-          removeOnComplete: 1000,
-          removeOnFail: 5000,
         },
       );
     }
@@ -641,8 +639,6 @@ export async function deleteTrack(trackId: string) {
             type: "exponential",
             delay: 2000,
           },
-          removeOnComplete: 1000,
-          removeOnFail: 5000,
         },
       );
     });

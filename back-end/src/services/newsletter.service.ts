@@ -66,8 +66,6 @@ export const subscribeToNewsletter = async (email: string): Promise<void> => {
         type: "exponential",
         delay: 2000,
       },
-      removeOnComplete: 1000,
-      removeOnFail: 5000,
     },
   );
 
@@ -86,8 +84,6 @@ export const subscribeToNewsletter = async (email: string): Promise<void> => {
         type: "exponential",
         delay: 2000,
       },
-      removeOnComplete: 1000,
-      removeOnFail: 5000,
     },
   );
 };
@@ -147,8 +143,6 @@ export const unsubscribeFromNewsletter = async (
         type: "exponential",
         delay: 2000,
       },
-      removeOnComplete: 1000,
-      removeOnFail: 5000,
     },
   );
 };

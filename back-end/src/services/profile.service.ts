@@ -224,8 +224,6 @@ export const updateAvatar = async (
           type: "exponential",
           delay: 2000,
         },
-        removeOnComplete: 1000,
-        removeOnFail: 5000,
       },
     );
   }
@@ -272,8 +270,6 @@ export async function removeAvatar(userId: string) {
           type: "exponential",
           delay: 2000,
         },
-        removeOnComplete: 1000,
-        removeOnFail: 5000,
       },
     );
   }
