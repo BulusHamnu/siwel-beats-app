@@ -12,6 +12,7 @@ import NotFound from "./pages/notFound";
 import Cart from "./pages/cart";
 import UserRoutesGuard from "./components/userRoutesGuard";
 import ScrollToTop from "./components/scrollToTop";
+import OauthCallback from "./pages/callback";
 
 const queryClient = new QueryClient();
 
@@ -43,6 +44,7 @@ function App() {
                   <Route path="/auth/:slug" element={<Auth />} />
 
                   <Route path="/cart" element={<Cart />} />
+                  <Route path="/oauth/callback" element={<OauthCallback />} />
 
                   {/* User Routes */}
                   <Route element={<UserRoutesGuard />}></Route>

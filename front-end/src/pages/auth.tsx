@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import callApi from "../lib/callApi";
+import useGoogleAuth from "../hooks/useGoogleAuth";
 
 function TabBtn({
   placeholder,
@@ -103,6 +104,28 @@ function SignupPanel() {
       }
     },
   });
+
+  /* Google SignUp Oauth */
+  const { isLoading, data, errCode, getOauthUrl } = useGoogleAuth();
+
+  useEffect(() => {
+    if (data && data?.url) {
+      window.location.href = data?.url;
+    }
+  }, [data]);
+
+  useEffect(() => {
+    switch (errCode) {
+      case "VALIDATION_ERROR": {
+        toast.error("We couldn't start Google sign-up. Please try again.", {
+          duration: 5000,
+          id: "oauth-validation-error",
+          position: "top-center",
+        });
+        break;
+      }
+    }
+  }, [errCode]);
 
   return (
     <motion.div
@@ -267,7 +290,13 @@ function SignupPanel() {
           {signupMutation.isPending ? "Signing up.." : "Sign Up"}
         </button>
       </form>
-      <button className="mt-4 button-primary text-xl w-full h-14 flex flex-row flex-nowrap gap-2 items-center justify-center">
+      <button
+        disabled={isLoading}
+        onClick={() => {
+          getOauthUrl("signup");
+        }}
+        className="mt-4 button-primary text-xl w-full h-14 flex flex-row flex-nowrap gap-2 items-center justify-center"
+      >
         <FcGoogle size={26} /> Sign Up With Google
       </button>
     </motion.div>
@@ -290,6 +319,33 @@ function LoginPanel() {
       password: data.get("password"),
     });
   }
+
+  /* Google SignIn Oauth */
+  const {
+    isLoading: gettingOauthUrl,
+    data,
+    errCode: OauthErrCode,
+    getOauthUrl,
+  } = useGoogleAuth();
+
+  useEffect(() => {
+    if (data && data?.url) {
+      window.location.href = data?.url;
+    }
+  }, [data]);
+
+  useEffect(() => {
+    switch (OauthErrCode) {
+      case "VALIDATION_ERROR": {
+        toast.error("We couldn't start Google sign-in. Please try again.", {
+          duration: 5000,
+          id: "oauth-validation-error",
+          position: "top-center",
+        });
+        break;
+      }
+    }
+  }, [OauthErrCode]);
 
   useEffect(() => {
     if (status === "success" && action === "login") {
@@ -417,7 +473,10 @@ function LoginPanel() {
         </button>
       </form>
       <button
-        disabled
+        disabled={gettingOauthUrl}
+        onClick={() => {
+          getOauthUrl("login");
+        }}
         className="mt-4 button-primary text-xl w-full h-14 flex flex-row flex-nowrap gap-2 items-center justify-center"
       >
         <FcGoogle size={26} /> Login With Google
