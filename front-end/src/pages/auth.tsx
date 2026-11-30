@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import callApi from "../lib/callApi";
 import useGoogleAuth from "../hooks/useGoogleAuth";
+import OTPInput from "../components/OTPInputProps";
 
 function TabBtn({
   placeholder,
@@ -496,39 +497,450 @@ function LoginPanel() {
   );
 }
 
+function ForgetPassword() {
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const [activeTab, setActiveTab] = useState("reset-tab");
+  const userEmail = useRef<string>("");
+  const resetToken = useRef<string>("");
+  const [otp, setOtp] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const navigate = useNavigate();
+
+  const forgetPasswordMutation = useMutation({
+    mutationFn: async (data) => {
+      const res = await callApi<null>({
+        endpoint: "/auth/forget-password",
+        method: "post",
+        body: data,
+      });
+
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("A password reset code has been sent to your email.", {
+        duration: 5000,
+        id: "reset-password-otp-sent",
+        position: "top-center",
+      });
+
+      formRef.current?.reset();
+      setActiveTab("otp-tab");
+    },
+    onError: (error: any) => {
+      const errCode: string = error.response.data.error.code;
+
+      switch (errCode) {
+        case "USER_NOT_FOUND": {
+          toast.error(
+            "We couldn't find an account with this email. Please check the address and try again.",
+            {
+              duration: 5000,
+              id: "reset-password-user-not-found-error",
+              position: "top-center",
+            },
+          );
+          break;
+        }
+
+        case "VALIDATION_ERROR": {
+          toast.error("Please enter a valid email address and try again.", {
+            duration: 5000,
+            id: "reset-password-validation-error",
+            position: "top-center",
+          });
+          break;
+        }
+
+        default: {
+          toast.error(
+            "Something went wrong while sending the reset code. Please try again.",
+            {
+              duration: 5000,
+              id: "reset-password-unknown-error",
+              position: "top-center",
+            },
+          );
+          break;
+        }
+      }
+    },
+  });
+
+  const verifyOTPMutation = useMutation({
+    mutationFn: async (data) => {
+      const res = await callApi<null>({
+        endpoint: "/auth/verify-password-otp-code",
+        method: "post",
+        body: data,
+      });
+
+      return res.data;
+    },
+    onSuccess: (data: any) => {
+      toast.success("Code verified successfully.", {
+        duration: 5000,
+        id: "reset-password-otp-verified",
+        position: "top-center",
+      });
+
+      resetToken.current = data.resetToken;
+      setActiveTab("new-password-tab");
+    },
+    onError: (error: any) => {
+      const errCode: string = error.response.data.error.code;
+
+      switch (errCode) {
+        case "RESET_OTP_INVALID": {
+          toast.error(
+            "That code is incorrect. Please check it and try again.",
+            {
+              duration: 5000,
+              id: "reset-password-otp-invalid-error",
+              position: "top-center",
+            },
+          );
+          break;
+        }
+
+        case "RESET_OTP_EXPIRED": {
+          toast.error("This code has expired. Please request a new one.", {
+            duration: 5000,
+            id: "reset-password-otp-expired-error",
+            position: "top-center",
+          });
+          break;
+        }
+
+        case "USER_NOT_FOUND": {
+          toast.error(
+            "We couldn't find an account for this request. Please start the password reset again.",
+            {
+              duration: 5000,
+              id: "reset-password-otp-user-not-found-error",
+              position: "top-center",
+            },
+          );
+          break;
+        }
+
+        default: {
+          toast.error(
+            "Something went wrong while verifying the code. Please try again.",
+            {
+              duration: 5000,
+              id: "reset-password-otp-unknown-error",
+              position: "top-center",
+            },
+          );
+          break;
+        }
+      }
+    },
+  });
+
+  const newPasswordMutation = useMutation({
+    mutationFn: async (data) => {
+      const res = await callApi<null>({
+        endpoint: "/auth/reset-password",
+        method: "post",
+        body: data,
+      });
+
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success(
+        "Your password has been reset successfully. You can now sign in.",
+        {
+          duration: 5000,
+          id: "reset-password-success",
+          position: "top-center",
+        },
+      );
+
+      navigate("/auth/login");
+    },
+    onError: (error: any) => {
+      const errCode: string = error.response.data.error.code;
+
+      switch (errCode) {
+        case "VALIDATION_ERROR": {
+          toast.error(
+            "Your password must include at least one uppercase letter, one number, and one symbol.",
+            {
+              duration: 5000,
+              id: "reset-password-validation-error",
+              position: "top-center",
+            },
+          );
+          break;
+        }
+
+        case "USER_NOT_FOUND": {
+          toast.error(
+            "We couldn't find an account for this request. Please start the password reset again.",
+            {
+              duration: 5000,
+              id: "reset-password-otp-user-not-found-error",
+              position: "top-center",
+            },
+          );
+          break;
+        }
+
+        default: {
+          toast.error("We couldn't reset your password. Please try again.", {
+            duration: 5000,
+            id: "reset-password-error",
+            position: "top-center",
+          });
+
+          navigate("/auth/forget-password");
+          break;
+        }
+      }
+    },
+  });
+
+  if (activeTab === "otp-tab") {
+    return (
+      <div className="text-white p-2.5">
+        <h2>Please check your email for the OTP</h2>
+        <div className="w-full mt-10 flex flex-col gap-7">
+          <OTPInput boxSize="70px" gap="20px" onComplete={setOtp} />
+          <button
+            style={{ color: "white", fontSize: "1.1rem" }}
+            disabled={verifyOTPMutation.isPending}
+            className="button-primary w-full h-14"
+            onClick={() => {
+              const body: any = {
+                email: userEmail.current,
+                code: otp,
+              };
+
+              verifyOTPMutation.mutate(body);
+            }}
+          >
+            {verifyOTPMutation.isPending ? "Verifying OTP.." : "Verify OTP"}
+          </button>
+        </div>
+        <div className="flex flex-row flex-nowrap justify-end gap-4 mt-8">
+          <span
+            className="text-white underline ml-1 cursor-pointer"
+            onClick={() => {
+              navigate("/auth/forget-password");
+            }}
+          >
+            Go Back To Forget Password Page
+          </span>
+        </div>
+      </div>
+    );
+  } else if (activeTab === "new-password-tab") {
+    return (
+      <div className="text-white p-2.5">
+        <h2>Create New Password</h2>
+        <form
+          action="POST"
+          className="w-full mt-10 flex flex-col gap-7"
+          onSubmit={(e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.currentTarget);
+            const password = formData.get("password") as string;
+            const confirmPassword = formData.get("confirmPassword") as string;
+
+            if (password !== confirmPassword) {
+              toast.error(
+                "Passwords do not match. Please check both fields and try again.",
+                {
+                  duration: 5000,
+                  id: "reset-password-mismatch-error",
+                  position: "top-center",
+                },
+              );
+
+              return;
+            }
+
+            const body: any = {
+              email: userEmail.current,
+              password,
+              confirmPassword,
+              resetToken: resetToken.current,
+            };
+
+            newPasswordMutation.mutate(body);
+          }}
+        >
+          <div className="relative w-full">
+            <input
+              type={showPassword ? "text" : "password"}
+              required
+              id="password"
+              name="password"
+              placeholder="Password.."
+              className="rounded-sm h-12 pr-10 w-full"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+            >
+              {showPassword ? (
+                <EyeOff color="black" size={20} />
+              ) : (
+                <Eye color="black" size={20} />
+              )}
+            </button>
+          </div>
+
+          {/* Confirm Password */}
+          <div className="relative w-full">
+            <input
+              type={showConfirmPassword ? "text" : "password"}
+              required
+              id="confirm-password"
+              name="confirmPassword"
+              placeholder="Confirm password.."
+              className="rounded-sm h-12 pr-10 w-full"
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+            >
+              {showConfirmPassword ? (
+                <EyeOff color="black" size={20} />
+              ) : (
+                <Eye color="black" size={20} />
+              )}
+            </button>
+          </div>
+          <input
+            style={{ color: "white", fontSize: "1.1rem" }}
+            disabled={newPasswordMutation.isPending}
+            type="submit"
+            value="Reset My Password"
+            className="button-primary w-full h-14"
+          />
+        </form>
+      </div>
+    );
+  } else {
+    return (
+      <div className="text-white p-2.5">
+        <h2>Please enter the email you use to create your account</h2>
+        <form
+          ref={formRef}
+          action="POST"
+          className="w-full mt-10 flex flex-col gap-7"
+          onSubmit={(e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.currentTarget);
+            const email = formData.get("email") as string;
+            userEmail.current = email;
+
+            const body: any = {
+              email,
+            };
+
+            forgetPasswordMutation.mutate(body);
+          }}
+        >
+          <input
+            autoFocus
+            className="min-w-full rounded h-13"
+            type="email"
+            name="email"
+            id="email"
+            placeholder="Enter the email you signed up with"
+            required
+          />
+          <input
+            style={{ color: "white", fontSize: "1.1rem" }}
+            disabled={forgetPasswordMutation.isPending}
+            type="submit"
+            value="Reset Password"
+            className="button-primary w-full h-14"
+          />
+        </form>
+        <div className="flex flex-row flex-nowrap justify-end gap-4 mt-8">
+          <NavLink className="text-white underline ml-1" to="/auth/signup">
+            Sign Up
+          </NavLink>
+          <NavLink className="text-white underline ml-1" to="/auth/login">
+            Login
+          </NavLink>
+        </div>
+      </div>
+    );
+  }
+}
+
 /* Auth page */
 function Auth() {
   const { slug } = useParams();
 
   const [activeTab, setActiveTab] = useState(() => {
-    return slug === "login" ? "login" : "signup";
+    return slug === "signup"
+      ? "signup"
+      : slug === "forgot-password"
+        ? "reset-password"
+        : "login";
   });
+
+  useEffect(() => {
+    const setTab = () => {
+      setActiveTab(() => {
+        return slug === "signup"
+          ? "signup"
+          : slug === "forgot-password"
+            ? "reset-password"
+            : "login";
+      });
+    };
+
+    setTab();
+  }, [slug]);
 
   return (
     <main style={{ paddingTop: "20px" }} className="text-white p-2.5">
       {activeTab === "signup" ? (
         <h1>Hii, welcome to my website!</h1>
+      ) : activeTab === "reset-password" ? (
+        <h1>Reset Your Password</h1>
       ) : (
         <h1>Welcome back dawg!</h1>
       )}
 
       <div className="bg-[rgba(46,109,155,0.5)] max-w-175 mx-auto rounded-md px-2 py-4 md:p-4">
-        <div className="bg-[rgba(2,21,38,0.7)] max-w-175 mx-auto rounded-md grid grid-cols-2 items-center gap-2 p-1.5">
-          <TabBtn
-            tab="signup"
-            setActiveTab={setActiveTab}
-            placeholder="Sign Up"
-            style={`${activeTab === "signup" ? "bg-[rgba(46,109,155,0.7)]" : ""}`}
-          />
-          <TabBtn
-            tab="login"
-            setActiveTab={setActiveTab}
-            placeholder="Login"
-            style={`${activeTab === "login" ? "bg-[rgba(46,109,155,0.7)]" : ""}`}
-          />
-        </div>
+        {activeTab != "reset-password" && (
+          <div className="bg-[rgba(2,21,38,0.7)] max-w-175 mx-auto rounded-md grid grid-cols-2 items-center gap-2 p-1.5">
+            <TabBtn
+              tab="signup"
+              setActiveTab={setActiveTab}
+              placeholder="Sign Up"
+              style={`${activeTab === "signup" ? "bg-[rgba(46,109,155,0.7)]" : ""}`}
+            />
+            <TabBtn
+              tab="login"
+              setActiveTab={setActiveTab}
+              placeholder="Login"
+              style={`${activeTab === "login" ? "bg-[rgba(46,109,155,0.7)]" : ""}`}
+            />
+          </div>
+        )}
         <div className="p-1">
-          {activeTab === "signup" ? <SignupPanel /> : <LoginPanel />}
+          {activeTab === "signup" ? (
+            <SignupPanel />
+          ) : activeTab === "reset-password" ? (
+            <ForgetPassword />
+          ) : (
+            <LoginPanel />
+          )}
         </div>
       </div>
     </main>
