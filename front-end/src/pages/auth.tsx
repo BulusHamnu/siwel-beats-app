@@ -705,10 +705,15 @@ function ForgetPassword() {
 
   if (activeTab === "otp-tab") {
     return (
-      <div className="text-white p-2.5">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8 }}
+        className="text-white p-2.5"
+      >
         <h2>Please check your email for the OTP</h2>
         <div className="w-full mt-10 flex flex-col gap-7">
-          <OTPInput boxSize="70px" gap="20px" onComplete={setOtp} />
+          <OTPInput onComplete={setOtp} />
           <button
             style={{ color: "white", fontSize: "1.1rem" }}
             disabled={verifyOTPMutation.isPending}
@@ -725,7 +730,7 @@ function ForgetPassword() {
             {verifyOTPMutation.isPending ? "Verifying OTP.." : "Verify OTP"}
           </button>
         </div>
-        <div className="flex flex-row flex-nowrap justify-end gap-4 mt-8">
+        {/* <div className="flex flex-row flex-nowrap justify-end gap-4 mt-8">
           <span
             className="text-white underline ml-1 cursor-pointer"
             onClick={() => {
@@ -734,12 +739,17 @@ function ForgetPassword() {
           >
             Go Back To Forget Password Page
           </span>
-        </div>
-      </div>
+        </div> */}
+      </motion.div>
     );
   } else if (activeTab === "new-password-tab") {
     return (
-      <div className="text-white p-2.5">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8 }}
+        className="text-white p-2.5"
+      >
         <h2>Create New Password</h2>
         <form
           action="POST"
@@ -766,8 +776,8 @@ function ForgetPassword() {
 
             const body: any = {
               email: userEmail.current,
-              password,
-              confirmPassword,
+              password: password.trim(),
+              confirmPassword: confirmPassword.trim(),
               resetToken: resetToken.current,
             };
 
@@ -826,11 +836,16 @@ function ForgetPassword() {
             className="button-primary w-full h-14"
           />
         </form>
-      </div>
+      </motion.div>
     );
   } else {
     return (
-      <div className="text-white p-2.5">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.8 }}
+        className="text-white p-2.5"
+      >
         <h2>Please enter the email you use to create your account</h2>
         <form
           ref={formRef}
@@ -875,9 +890,22 @@ function ForgetPassword() {
             Login
           </NavLink>
         </div>
-      </div>
+      </motion.div>
     );
   }
+}
+
+export function GoBackButton() {
+  const navigate = useNavigate();
+
+  return (
+    <button
+      onClick={() => navigate("/")}
+      className="fixed left-6 top-6 z-50 cursor-pointer rounded-lg border border-white/20 bg-white/10 px-5 py-2 text-sm font-medium text-white shadow-lg backdrop-blur-md transition hover:bg-white/20"
+    >
+      Home
+    </button>
+  );
 }
 
 /* Auth page */
@@ -908,6 +936,7 @@ function Auth() {
 
   return (
     <main style={{ paddingTop: "20px" }} className="text-white p-2.5">
+      <GoBackButton />
       {activeTab === "signup" ? (
         <h1>Hii, welcome to my website!</h1>
       ) : activeTab === "reset-password" ? (

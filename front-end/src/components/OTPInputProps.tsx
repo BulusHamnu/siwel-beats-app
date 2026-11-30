@@ -3,16 +3,9 @@ import { useRef, useState } from "react";
 interface OTPInputProps {
   length?: number;
   onComplete?: (otp: string) => void;
-  boxSize?: string;
-  gap?: string;
 }
 
-export default function OTPInput({
-  length = 6,
-  onComplete,
-  boxSize = "48px",
-  gap = "12px",
-}: OTPInputProps) {
+export default function OTPInput({ length = 6, onComplete }: OTPInputProps) {
   const [otp, setOtp] = useState<string[]>(Array(length).fill(""));
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -76,7 +69,7 @@ export default function OTPInput({
   };
 
   return (
-    <div className="flex items-center justify-center gap-3" style={{ gap }}>
+    <div className="flex w-full max-w-90 mx-auto items-center justify-center gap-2">
       {otp.map((digit, index) => (
         <input
           key={index}
@@ -84,10 +77,6 @@ export default function OTPInput({
             inputs.current[index] = el;
           }}
           type="text"
-          style={{
-            width: boxSize,
-            height: boxSize,
-          }}
           inputMode="numeric"
           autoComplete={index === 0 ? "one-time-code" : "off"}
           maxLength={1}
@@ -95,7 +84,7 @@ export default function OTPInput({
           onChange={(e) => handleChange(e.target.value, index)}
           onKeyDown={(e) => handleKeyDown(e, index)}
           onPaste={handlePaste}
-          className="h-14 w-12 rounded-xl border border-gray-300 bg-white text-black text-center text-xl font-semibold outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+          className="aspect-square min-w-0 flex-1 rounded-lg border border-gray-300 bg-white text-center text-xl font-semibold text-black outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
         />
       ))}
     </div>
