@@ -44,7 +44,10 @@ function App() {
                   <Route path="/auth/:slug" element={<Auth />} />
 
                   <Route path="/cart" element={<Cart />} />
-                  <Route path="/oauth/callback" element={<OauthCallback />} />
+                  <Route
+                    path="/oauth/google/callback"
+                    element={<OauthCallback />}
+                  />
 
                   {/* User Routes */}
                   <Route element={<UserRoutesGuard />}></Route>
