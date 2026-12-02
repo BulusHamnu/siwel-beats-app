@@ -11,29 +11,38 @@ import callApi from "../lib/callApi";
 import useGoogleAuth from "../hooks/useGoogleAuth";
 import OTPInput from "../components/OTPInputProps";
 
-function TabBtn({
-  placeholder,
-  style,
-  tab,
+function TabBtns({
+  activeTab,
   setActiveTab,
 }: {
-  placeholder: string;
-  style: string;
-  tab: string;
+  activeTab: string;
   setActiveTab: (value: string) => void;
 }) {
   return (
-    <motion.button
-      whileHover={{
-        opacity: 0.8,
-        transition: { duration: 0.3 },
-      }}
-      transition={{ duration: 0.5 }}
-      className={`${style} cursor-pointer p-2 max-w-full rounded-md`}
-      onClick={() => setActiveTab(tab)}
-    >
-      {placeholder}
-    </motion.button>
+    <div className="bg-[rgba(2,21,38,0.7)] max-w-175 mx-auto rounded-md grid grid-cols-2 items-center gap-2 p-1.5">
+      <motion.button
+        whileHover={{
+          opacity: 0.8,
+          transition: { duration: 0.3 },
+        }}
+        transition={{ duration: 0.5 }}
+        className={`${activeTab === "signup" ? "bg-[rgba(46,109,155,0.7)]" : ""} cursor-pointer p-2 max-w-full rounded-md`}
+        onClick={() => setActiveTab("signup")}
+      >
+        Sign Up
+      </motion.button>
+      <motion.button
+        whileHover={{
+          opacity: 0.8,
+          transition: { duration: 0.3 },
+        }}
+        transition={{ duration: 0.5 }}
+        className={`${activeTab === "login" ? "bg-[rgba(46,109,155,0.7)]" : ""} cursor-pointer p-2 max-w-full rounded-md`}
+        onClick={() => setActiveTab("login")}
+      >
+        Login
+      </motion.button>
+    </div>
   );
 }
 
@@ -497,7 +506,7 @@ function LoginPanel() {
   );
 }
 
-function ForgetPassword() {
+function ForgetPasswordPanel() {
   const formRef = useRef<HTMLFormElement | null>(null);
   const [activeTab, setActiveTab] = useState("reset-tab");
   const userEmail = useRef<string>("");
@@ -895,20 +904,32 @@ function ForgetPassword() {
   }
 }
 
-export function GoBackButton() {
+/* Auth page */
+function AuthPageFrame({
+  heading,
+  children,
+}: {
+  heading: string;
+  children: React.ReactNode;
+}) {
   const navigate = useNavigate();
 
   return (
-    <button
-      onClick={() => navigate("/")}
-      className="fixed left-6 top-6 z-50 cursor-pointer rounded-lg border border-white/20 bg-white/10 px-5 py-2 text-sm font-medium text-white shadow-lg backdrop-blur-md transition hover:bg-white/20"
-    >
-      Home
-    </button>
+    <main style={{ paddingTop: "20px" }} className="text-white p-2.5">
+      <button
+        onClick={() => navigate("/")}
+        className="fixed left-6 top-6 z-50 cursor-pointer rounded-lg border border-white/20 bg-white/10 px-5 py-2 text-sm font-medium text-white shadow-lg backdrop-blur-md transition hover:bg-white/20"
+      >
+        Home
+      </button>
+      <h1>{heading}</h1>
+      <div className="bg-[rgba(46,109,155,0.5)] max-w-175 mx-auto rounded-md px-2 py-4 md:p-4">
+        <div className="p-1">{children}</div>
+      </div>
+    </main>
   );
 }
 
-/* Auth page */
 function Auth() {
   const { slug } = useParams();
 
@@ -934,46 +955,27 @@ function Auth() {
     setTab();
   }, [slug]);
 
-  return (
-    <main style={{ paddingTop: "20px" }} className="text-white p-2.5">
-      <GoBackButton />
-      {activeTab === "signup" ? (
-        <h1>Hii, welcome to my website!</h1>
-      ) : activeTab === "reset-password" ? (
-        <h1>Reset Your Password</h1>
-      ) : (
-        <h1>Welcome back dawg!</h1>
-      )}
-
-      <div className="bg-[rgba(46,109,155,0.5)] max-w-175 mx-auto rounded-md px-2 py-4 md:p-4">
-        {activeTab != "reset-password" && (
-          <div className="bg-[rgba(2,21,38,0.7)] max-w-175 mx-auto rounded-md grid grid-cols-2 items-center gap-2 p-1.5">
-            <TabBtn
-              tab="signup"
-              setActiveTab={setActiveTab}
-              placeholder="Sign Up"
-              style={`${activeTab === "signup" ? "bg-[rgba(46,109,155,0.7)]" : ""}`}
-            />
-            <TabBtn
-              tab="login"
-              setActiveTab={setActiveTab}
-              placeholder="Login"
-              style={`${activeTab === "login" ? "bg-[rgba(46,109,155,0.7)]" : ""}`}
-            />
-          </div>
-        )}
-        <div className="p-1">
-          {activeTab === "signup" ? (
-            <SignupPanel />
-          ) : activeTab === "reset-password" ? (
-            <ForgetPassword />
-          ) : (
-            <LoginPanel />
-          )}
-        </div>
-      </div>
-    </main>
-  );
+  if (activeTab === "reset-password") {
+    return (
+      <AuthPageFrame heading="Reset Your Password">
+        <ForgetPasswordPanel />
+      </AuthPageFrame>
+    );
+  } else if (activeTab === "signup") {
+    return (
+      <AuthPageFrame heading="Hii, welcome to my website!">
+        <TabBtns activeTab={activeTab} setActiveTab={setActiveTab} />
+        <SignupPanel />
+      </AuthPageFrame>
+    );
+  } else {
+    return (
+      <AuthPageFrame heading="Welcome back dawg!">
+        <TabBtns activeTab={activeTab} setActiveTab={setActiveTab} />
+        <LoginPanel />
+      </AuthPageFrame>
+    );
+  }
 }
 
 export default Auth;
