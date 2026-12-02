@@ -34,7 +34,6 @@ router.post(
 router.post(
   "/resend-verification-email",
   rateLimiter(5, 15 * 60 * 1000),
-  requiredAuth,
   authController.resendVeficationEmail,
 );
 

@@ -142,12 +142,12 @@ export const verifyEmail = async (
 
 /* Resend verification email  */
 export const resendVeficationEmail = async (
-  req: Request<{}, { status: boolean; message: string }, {}, {}>,
-  res: Response<{ status: boolean; message: string }>,
+  req: Request<{}, ApiResponse<void>, { email: string }, {}>,
+  res: Response<ApiResponse<void>>,
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const email: string | undefined = req.user!.email;
+    const email: string = req.body.email;
 
     await authService.resendVerificationEmail(email);
     logger.info("Email verification code sent to: ", { email: email || "" });
