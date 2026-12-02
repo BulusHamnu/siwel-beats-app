@@ -42,7 +42,9 @@ export const emailAndCodeBodySchema = Joi.object({
 });
 
 /* Validate single email field*/
-export const validateEmail = Joi.string().email().required().label("email");
+export const validateEmail = Joi.object({
+  email: Joi.string().email().required(),
+});
 
 /* Validate new password reset body */
 export const resetPasswordBodySchema = Joi.object({

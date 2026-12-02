@@ -147,10 +147,16 @@ export const resendVeficationEmail = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const email: string = req.body.email;
+    const body: { email: string } = req.body;
+    const { email }: { email: string } = validateAndSanitizeBody(
+      body,
+      authValidator.validateEmail,
+    );
 
     await authService.resendVerificationEmail(email);
-    logger.info("Email verification code sent to: ", { email: email || "" });
+    logger.info("Email verification code sent to: ", {
+      email,
+    });
 
     const response: ApiResponse<void> = {
       status: true,
@@ -170,15 +176,16 @@ export const forgetPassword = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
-    const email = req.body.email;
-    logger.info(`${email}: request for a password reset.`);
+    const body: { email: string } = req.body;
 
-    const userEmail: string = validateAndSanitizeBody(
-      email,
+    const { email }: { email: string } = validateAndSanitizeBody(
+      body,
       authValidator.validateEmail,
     );
 
-    await authService.forgetPassword(userEmail);
+    logger.info(`${email}: request for a password reset.`);
+
+    await authService.forgetPassword(email);
 
     const response: ApiResponse<void> = {
       status: true,
