@@ -46,7 +46,7 @@ export default function AuthContextProvider({ children }) {
   const [status, setStatus] = useState<string>("idle");
   const [action, setAction] = useState<
     "verification" | "login" | "logout" | null
-  >(null);
+  >(null); // Tracks which auth action is in progress. Because isLoading is shared by many auth elements, so we use action to know which action is being performed.
 
   const executeApiCall = async <T,>(
     method: "get" | "post",
@@ -94,7 +94,7 @@ export default function AuthContextProvider({ children }) {
       const domain = payload.role === "admin" ? "admin" : "users";
 
       setIsAutheticated(false);
-      setAction("verification"); // So we can verify if it's logging, logout or token verification.
+      setAction("verification");
 
       let profile: any;
       profile = await executeApiCall<UserProfile>("get", `/${domain}/me`);
