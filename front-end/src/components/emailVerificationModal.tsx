@@ -13,7 +13,7 @@ export default function EmailVerificationModal({
   email: string;
   onClose: () => void;
 }) {
-  const RESEND_SECONDS = 15 * 60;
+  const RESEND_SECONDS = 60;
   const [verificationCode, setVerificationCode] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
   const navigate = useNavigate();
@@ -34,11 +34,6 @@ export default function EmailVerificationModal({
 
   const minutes = Math.floor(secondsLeft / 60);
   const seconds = String(secondsLeft % 60).padStart(2, "0");
-
-  const handleResend = () => {
-    window.alert("Code has been sent");
-    setSecondsLeft(RESEND_SECONDS);
-  };
 
   const verifyCodeMutation = useMutation({
     mutationFn: async (data) => {
@@ -95,10 +90,69 @@ export default function EmailVerificationModal({
     },
   });
 
+  const resendCodeMutation = useMutation({
+    mutationFn: async (data) => {
+      const res = await callApi<null>({
+        endpoint: "/auth/resend-verification-email",
+        method: "post",
+        body: data,
+      });
+
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Verification code resent successfully!", {
+        duration: 5000,
+        id: "resend-verification-success",
+        position: "top-center",
+      });
+
+      setSecondsLeft(RESEND_SECONDS);
+    },
+    onError: (error: any) => {
+      const errCode: string = error?.response?.data?.error?.code;
+
+      switch (errCode) {
+        case "USER_ALREADY_VERIFIED": {
+          toast.error("Your email is already verified.", {
+            duration: 5000,
+            id: "user-already-verified-error",
+            position: "top-center",
+          });
+
+          onClose();
+          break;
+        }
+
+        case "RATE_LIMIT_EXCEEDED": {
+          toast.error("Too many requests. Please try again in a few minutes.", {
+            duration: 5000,
+            id: "rate-limit-exceeded-for-verification-error",
+            position: "top-center",
+          });
+
+          onClose();
+          break;
+        }
+
+        default: {
+          toast.error(
+            "An error occurred while resending the verification code.",
+            {
+              duration: 5000,
+              id: "resend-verification-error",
+              position: "top-center",
+            },
+          );
+        }
+      }
+    },
+  });
+
   return (
     <>
       <div className="fixed inset-0 bg-black/60 z-40"></div>
-      <motion.div className="text-white px-10 fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-113 h-100 flex flex-col items-center justify-center bg-[rgba(46,109,155,1)] bg-opacity-50 z-50 border border-white rounded">
+      <motion.div className="text-white px-10 fixed top-[45%] md:top-[40%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-113 h-100 flex flex-col items-center justify-center bg-[rgba(46,109,155,1)] bg-opacity-50 z-50 border border-white rounded">
         <button
           onClick={onClose}
           className="absolute top-3 right-3 text-2xl leading-none cursor-pointer"
@@ -130,11 +184,14 @@ export default function EmailVerificationModal({
                 : "Didn't get the code?"}
             </span>
             <button
-              disabled={secondsLeft > 0}
-              onClick={handleResend}
+              disabled={secondsLeft > 0 || resendCodeMutation.isPending}
+              onClick={() => {
+                const body: any = { email };
+                resendCodeMutation.mutate(body);
+              }}
               className="underline cursor-pointer disabled:no-underline disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Resend Code
+              {resendCodeMutation.isPending ? "Sending..." : "Resend Code"}
             </button>
           </div>
         </div>
