@@ -214,7 +214,13 @@ function SignupPanel() {
               htmlFor="username"
               className="flex flex-row flex-nowrap gap-4 items-center"
             >
-              <User2 /> Username
+              <User2 />{" "}
+              <span>
+                Username{" "}
+                <small className="font-extralight text-amber-300">
+                  (all lowercase)
+                </small>
+              </span>
             </label>
             <input
               required
@@ -281,7 +287,13 @@ function SignupPanel() {
               htmlFor="confirm-password"
               className="flex flex-row flex-nowrap gap-4 items-center"
             >
-              <LockKeyhole /> Confirm Password
+              <LockKeyhole />{" "}
+              <span>
+                Confirm Password{" "}
+                <small className="font-extralight text-amber-300">
+                  (must match password)
+                </small>
+              </span>
             </label>
             <div className="relative w-full">
               <input
