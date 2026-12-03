@@ -3,9 +3,14 @@ import { useRef, useState } from "react";
 interface OTPInputProps {
   length?: number;
   onComplete?: (otp: string) => void;
+  onChange?: (otp: string) => void;
 }
 
-export default function OTPInput({ length = 6, onComplete }: OTPInputProps) {
+export default function OTPInput({
+  length = 6,
+  onComplete,
+  onChange,
+}: OTPInputProps) {
   const [otp, setOtp] = useState<string[]>(Array(length).fill(""));
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -15,6 +20,7 @@ export default function OTPInput({ length = 6, onComplete }: OTPInputProps) {
     const newOtp = [...otp];
     newOtp[index] = digit;
     setOtp(newOtp);
+    onChange?.(newOtp.join(""));
 
     if (digit && index < length - 1) {
       inputs.current[index + 1]?.focus();
@@ -59,6 +65,7 @@ export default function OTPInput({ length = 6, onComplete }: OTPInputProps) {
     });
 
     setOtp(newOtp);
+    onChange?.(newOtp.join(""));
 
     const nextIndex = Math.min(pasted.length, length - 1);
     inputs.current[nextIndex]?.focus();

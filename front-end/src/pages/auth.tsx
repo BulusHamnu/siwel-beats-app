@@ -9,7 +9,8 @@ import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import callApi from "../lib/callApi";
 import useGoogleAuth from "../hooks/useGoogleAuth";
-import OTPInput from "../components/OTPInputProps";
+import OTPInput from "../components/OTPInput";
+import EmailVerificationModal from "../components/emailVerificationModal";
 
 function TabBtns({
   activeTab,
@@ -50,6 +51,8 @@ function SignupPanel() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const formRef = useRef<HTMLFormElement | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [userEmail, setUserEmail] = useState("");
 
   const signupMutation = useMutation({
     mutationFn: async (data) => {
@@ -62,16 +65,20 @@ function SignupPanel() {
       return res.data;
     },
     onSuccess: () => {
-      toast.success("User created successfully! You can log in now, gang.", {
-        duration: 3000,
-        id: "user-created",
-        position: "top-center",
-      });
+      toast.success(
+        "Account created! Check your email for the verification code, gang.",
+        {
+          duration: 3000,
+          id: "user-created",
+          position: "top-center",
+        },
+      );
 
       formRef.current?.reset();
+      setShowModal(true);
     },
     onError: (error: any) => {
-      const errCode: string = error.response.data.error.code;
+      const errCode: string = error?.response?.data?.error?.code;
       switch (errCode) {
         case "VALIDATION_ERROR": {
           toast.error(
@@ -144,6 +151,12 @@ function SignupPanel() {
       transition={{ duration: 0.8 }}
       className="pb-5 px-2 md:px-3"
     >
+      {showModal && (
+        <EmailVerificationModal
+          email={userEmail}
+          onClose={() => setShowModal(false)}
+        />
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -154,6 +167,7 @@ function SignupPanel() {
             data[key] = value;
           });
 
+          setUserEmail(data.email);
           signupMutation.mutate(data);
         }}
         ref={formRef}
@@ -721,11 +735,11 @@ function ForgetPasswordPanel() {
         className="text-white p-2.5"
       >
         <h2>Please check your email for the OTP</h2>
-        <div className="w-full mt-10 flex flex-col gap-7">
-          <OTPInput onComplete={setOtp} />
+        <div className="w-full mt-10 flex flex-col gap-7 max-w-100 mx-auto">
+          <OTPInput onChange={setOtp} />
           <button
             style={{ color: "white", fontSize: "1.1rem" }}
-            disabled={verifyOTPMutation.isPending}
+            disabled={otp.length !== 6 || verifyOTPMutation.isPending}
             className="button-primary w-full h-14"
             onClick={() => {
               const body: any = {
@@ -739,16 +753,6 @@ function ForgetPasswordPanel() {
             {verifyOTPMutation.isPending ? "Verifying OTP.." : "Verify OTP"}
           </button>
         </div>
-        {/* <div className="flex flex-row flex-nowrap justify-end gap-4 mt-8">
-          <span
-            className="text-white underline ml-1 cursor-pointer"
-            onClick={() => {
-              navigate("/auth/forget-password");
-            }}
-          >
-            Go Back To Forget Password Page
-          </span>
-        </div> */}
       </motion.div>
     );
   } else if (activeTab === "new-password-tab") {
@@ -918,7 +922,7 @@ function AuthPageFrame({
     <main style={{ paddingTop: "20px" }} className="text-white p-2.5">
       <button
         onClick={() => navigate("/")}
-        className="fixed left-6 top-6 z-50 cursor-pointer rounded-lg border border-white/20 bg-white/10 px-5 py-2 text-sm font-medium text-white shadow-lg backdrop-blur-md transition hover:bg-white/20"
+        className="fixed left-6 top-6 z-40 cursor-pointer rounded-lg border border-white/20 bg-white/10 px-5 py-2 text-sm font-medium text-white shadow-lg backdrop-blur-md transition hover:bg-white/20"
       >
         Home
       </button>
