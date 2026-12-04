@@ -81,6 +81,20 @@ function SignupPanel() {
       const errCode: string = error?.response?.data?.error?.code;
       switch (errCode) {
         case "VALIDATION_ERROR": {
+          const errorDetails = error?.response?.data?.error?.details;
+
+          formRef.current?.querySelectorAll("input").forEach((input) => {
+            const fieldError = errorDetails?.[input.name];
+
+            if (fieldError) {
+              input.setCustomValidity(fieldError);
+            } else {
+              input.setCustomValidity("");
+            }
+          });
+
+          formRef.current?.reportValidity();
+
           toast.error(
             "Hey, please fill out the form and make sure all fields are valid.",
             {
@@ -158,6 +172,7 @@ function SignupPanel() {
         />
       )}
       <form
+        onInput={(e) => (e.target as HTMLInputElement).setCustomValidity("")}
         onSubmit={(e) => {
           e.preventDefault();
 
@@ -214,13 +229,8 @@ function SignupPanel() {
               htmlFor="username"
               className="flex flex-row flex-nowrap gap-4 items-center"
             >
-              <User2 />{" "}
-              <span>
-                Username{" "}
-                <small className="font-extralight text-amber-300">
-                  (all lowercase)
-                </small>
-              </span>
+              <User2 />
+              Username
             </label>
             <input
               required
@@ -287,13 +297,8 @@ function SignupPanel() {
               htmlFor="confirm-password"
               className="flex flex-row flex-nowrap gap-4 items-center"
             >
-              <LockKeyhole />{" "}
-              <span>
-                Confirm Password{" "}
-                <small className="font-extralight text-amber-300">
-                  (must match password)
-                </small>
-              </span>
+              <LockKeyhole />
+              Confirm Password
             </label>
             <div className="relative w-full">
               <input
@@ -533,7 +538,8 @@ function LoginPanel() {
 }
 
 function ForgetPasswordPanel() {
-  const formRef = useRef<HTMLFormElement | null>(null);
+  const forgetPasswordFormRef = useRef<HTMLFormElement | null>(null);
+  const newPasswordFormRef = useRef<HTMLFormElement | null>(null);
   const [activeTab, setActiveTab] = useState("reset-tab");
   const userEmail = useRef<string>("");
   const resetToken = useRef<string>("");
@@ -559,7 +565,7 @@ function ForgetPasswordPanel() {
         position: "top-center",
       });
 
-      formRef.current?.reset();
+      forgetPasswordFormRef.current?.reset();
       setActiveTab("otp-tab");
     },
     onError: (error: any) => {
@@ -694,6 +700,7 @@ function ForgetPasswordPanel() {
         },
       );
 
+      newPasswordFormRef.current?.reset();
       navigate("/auth/login");
     },
     onError: (error: any) => {
@@ -701,6 +708,22 @@ function ForgetPasswordPanel() {
 
       switch (errCode) {
         case "VALIDATION_ERROR": {
+          const errorDetails = error?.response?.data?.error?.details;
+
+          newPasswordFormRef.current
+            ?.querySelectorAll("input")
+            .forEach((input) => {
+              const fieldError = errorDetails?.[input.name];
+
+              if (fieldError) {
+                input.setCustomValidity(fieldError);
+              } else {
+                input.setCustomValidity("");
+              }
+            });
+
+          newPasswordFormRef.current?.reportValidity();
+
           toast.error(
             "Your password must include at least one uppercase letter, one number, and one symbol.",
             {
@@ -777,8 +800,10 @@ function ForgetPasswordPanel() {
       >
         <h2>Create New Password</h2>
         <form
+          ref={newPasswordFormRef}
           action="POST"
           className="w-full mt-10 flex flex-col gap-7"
+          onInput={(e) => (e.target as HTMLInputElement).setCustomValidity("")}
           onSubmit={(e) => {
             e.preventDefault();
 
@@ -873,7 +898,7 @@ function ForgetPasswordPanel() {
       >
         <h2>Please enter the email you use to create your account</h2>
         <form
-          ref={formRef}
+          ref={forgetPasswordFormRef}
           action="POST"
           className="w-full mt-10 flex flex-col gap-7"
           onSubmit={(e) => {
