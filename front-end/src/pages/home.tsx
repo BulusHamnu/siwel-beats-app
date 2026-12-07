@@ -188,7 +188,7 @@ function HeroSection() {
     data: tracks,
     error,
   } = useQuery({
-    queryKey: ["tracks"],
+    queryKey: ["lastest-tracks"],
     queryFn: async () => {
       const res = await callApi<Track[]>({
         method: "get",

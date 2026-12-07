@@ -13,6 +13,7 @@ import Cart from "./pages/cart";
 import UserRoutesGuard from "./components/userRoutesGuard";
 import ScrollToTop from "./components/scrollToTop";
 import OauthCallback from "./pages/callback";
+import Tracks from "./pages/tracks";
 
 const queryClient = new QueryClient();
 
@@ -40,11 +41,13 @@ function App() {
                 <Routes>
                   {/* Public Routes */}
                   <Route path="/" element={<Home />} />
+
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/auth/:slug" element={<Auth />} />
-
-                  <Route path="/cart" element={<Cart />} />
                   <Route path="/oauth/callback" element={<OauthCallback />} />
+
+                  <Route path="/tracks" element={<Tracks />} />
+                  <Route path="/cart" element={<Cart />} />
 
                   {/* User Routes */}
                   <Route element={<UserRoutesGuard />}></Route>
