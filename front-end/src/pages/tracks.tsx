@@ -8,23 +8,47 @@ import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import TrackCardSkeleton from "../components/trackCardSkeleton";
 import TrackCard from "../components/trackCard";
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+function MenuBtn({
+  activeMenu,
+  value,
+  setGenre,
+}: {
+  activeMenu: string;
+  value: string;
+  setGenre: (value: string) => void;
+}) {
+  return (
+    <button
+      onClick={() =>
+        value.toLowerCase() === "all" ? setGenre("") : setGenre(value)
+      }
+      className={`${value.toLowerCase() === activeMenu.toLowerCase() ? "border-b border-amber-50" : ""} shrink-0 text-white font-bold cursor-pointer py-3 px-7 whitespace-nowrap hover:bg-[#6EACDA]/25 transition duration-300 ease-in-out`}
+    >
+      {value}
+    </button>
+  );
+}
 
 /* Tracks Page */
 export default function Tracks() {
   const [page, setPage] = useState(1);
   const [pageNumbers, setPageNumbers] = useState<number[]>([1]);
+  const [genre, setGenre] = useState<string>("");
+  const [search, setSearch] = useState<string>("");
+  const searchBoxRef = useRef<HTMLInputElement | null>(null);
 
   const {
     isLoading,
     data: res,
     error,
   } = useQuery({
-    queryKey: ["tracks", String(page)],
+    queryKey: ["tracks", String(page), genre, search],
     queryFn: async () => {
       const res = await callApi<Track[]>({
         method: "get",
-        endpoint: `/tracks?page=${page}&limit=12`,
+        endpoint: `/tracks?page=${page}&limit=12&genre=${genre}&search=${search}`,
         withAuth: false,
       });
 
@@ -62,6 +86,22 @@ export default function Tracks() {
     setPageNumbers([newPageNumber, ...pageNumbers.slice(0, -1)]);
   }
 
+  const handleSearchKeyDown = (
+    event: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (event.key === "Enter") {
+      setSearch(searchBoxRef.current?.value.trim() || "");
+    }
+  };
+
+  const handleSearchBoxChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    if (event.target.value === "") {
+      setSearch("");
+    }
+  };
+
   return (
     <>
       <Header />
@@ -70,12 +110,20 @@ export default function Tracks() {
           <h1>Siwel Beats App</h1>
           <div className="bg-white flex flex-row flex-nowrap items-center m-4 max-w-xl min-[600px]:mx-auto">
             <input
+              ref={searchBoxRef}
+              onChange={handleSearchBoxChange}
+              onKeyDown={handleSearchKeyDown}
               id="tracks-search-box"
               placeholder="Find the best beat for your song.."
               className="border border-white min-h-full w-full p-2 focus:outline-none"
               type="text"
             />
-            <button className="cursor-pointer p-2 bg-[#03346E] m-0.5 h-12 w-16 flex flex-row items-center justify-center rounded">
+            <button
+              onClick={() => {
+                setSearch(searchBoxRef.current?.value.trim() || "");
+              }}
+              className="hover:bg-[#03346E]/87 transition duration-300 cursor-pointer p-2 bg-[#03346E] m-0.5 h-12 w-16 flex flex-row items-center justify-center rounded"
+            >
               <Search size={25} color="white" />
             </button>
           </div>
@@ -83,24 +131,21 @@ export default function Tracks() {
             id="tab-menu"
             className="w-full flex flex-row flex-nowrap justify-start md:justify-center mx-auto bg-[#6EACDA]/15 mt-7 overflow-x-auto scrollbar-hide p-1"
           >
-            <span className="shrink-0 text-white font-bold cursor-pointer py-3 px-7 whitespace-nowrap hover:bg-[#6EACDA]/25 transition duration-300 ease-in-out">
-              HipHop/Rap
-            </span>
-            <span className="shrink-0 text-white font-bold cursor-pointer py-3 px-7 whitespace-nowrap hover:bg-[#6EACDA]/25 transition duration-300 ease-in-out">
-              UK Drills
-            </span>
-            <span className="shrink-0 text-white font-bold cursor-pointer py-3 px-7 whitespace-nowrap hover:bg-[#6EACDA]/25 transition duration-300 ease-in-out">
-              Afrobeat/Dancehall
-            </span>
-            <span className="shrink-0 text-white font-bold cursor-pointer py-3 px-7 whitespace-nowrap hover:bg-[#6EACDA]/25 transition duration-300 ease-in-out">
-              R&B
-            </span>
-            <span className="shrink-0 text-white font-bold cursor-pointer py-3 px-7 whitespace-nowrap hover:bg-[#6EACDA]/25 transition duration-300 ease-in-out">
-              Trap
-            </span>
-            <span className="shrink-0 text-white font-bold cursor-pointer py-3 px-7 whitespace-nowrap hover:bg-[#6EACDA]/25 transition duration-300 ease-in-out">
-              Rageton
-            </span>
+            {[
+              "All",
+              "HipHop/Rap",
+              "UK Drills",
+              "Afrobeat",
+              "RnB",
+              "Trap",
+              "Rageton",
+            ].map((value) => (
+              <MenuBtn
+                activeMenu={genre.trim()}
+                value={value.trim()}
+                setGenre={setGenre}
+              />
+            ))}
           </div>
         </div>
 
@@ -131,7 +176,9 @@ export default function Tracks() {
               </TracksContainer>
             </>
           ) : (
-            <h2>No Tracks available.</h2>
+            <div className="p-20">
+              <h2>No Tracks available.</h2>
+            </div>
           )}
         </div>
         {/* Pagination Card */}
