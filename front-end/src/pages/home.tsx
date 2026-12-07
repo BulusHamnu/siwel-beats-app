@@ -2,7 +2,7 @@ import Header from "../components/header";
 import { Search, Check, ArrowUpRight } from "lucide-react";
 import TrackCard, { type Track } from "../components/trackCard";
 import Button from "../components/button";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Footer from "../components/footer";
 import SocialLinks from "../components/socialLinks";
 import useForm from "../hooks/useForm";
@@ -183,6 +183,9 @@ function ContactSection() {
 }
 
 function HeroSection() {
+  const searchBoxRef = useRef<HTMLInputElement | null>(null);
+  const navigate = useNavigate();
+
   const {
     isLoading,
     data: tracks,
@@ -200,6 +203,14 @@ function HeroSection() {
     },
   });
 
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      navigate("/tracks", {
+        state: { search: searchBoxRef.current?.value.trim() || "" },
+      });
+    }
+  };
+
   return (
     <motion.section
       id="hero"
@@ -209,12 +220,22 @@ function HeroSection() {
         <h1>Siwel Beats App</h1>
         <div className="bg-white flex flex-row flex-nowrap items-center m-4 max-w-xl min-[600px]:mx-auto">
           <input
+            ref={searchBoxRef}
             id="hero-search-box"
+            onKeyDown={handleSearchKeyDown}
             placeholder="Find the best beat for your song.."
             className="border border-white min-h-full w-full p-2 focus:outline-none"
             type="text"
           />
-          <button className="cursor-pointer p-2 bg-[#03346E] m-0.5 h-12 w-16 flex flex-row items-center justify-center rounded">
+          <button
+            title="Search Tracks"
+            onClick={() => {
+              navigate("/tracks", {
+                state: { search: searchBoxRef.current?.value.trim() || "" },
+              });
+            }}
+            className="hover:bg-[#03346E]/87 transition duration-300 cursor-pointer p-2 bg-[#03346E] m-0.5 h-12 w-16 flex flex-row items-center justify-center rounded"
+          >
             <Search size={25} color="white" />
           </button>
         </div>
@@ -254,7 +275,11 @@ function HeroSection() {
             </TracksContainer>
 
             {tracks.length > 4 && (
-              <Button className="my-3 text-xl w-44" text="Browse more tracks" />
+              <Button
+                onclick={() => navigate("/tracks")}
+                className="my-3 text-xl w-44"
+                text="Browse more tracks"
+              />
             )}
           </>
         ) : (

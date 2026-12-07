@@ -9,6 +9,7 @@ import TrackCardSkeleton from "../components/trackCardSkeleton";
 import TrackCard from "../components/trackCard";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 
 function MenuBtn({
   activeMenu,
@@ -36,19 +37,24 @@ export default function Tracks() {
   const [page, setPage] = useState(1);
   const [pageNumbers, setPageNumbers] = useState<number[]>([1]);
   const [genre, setGenre] = useState<string>("");
-  const [search, setSearch] = useState<string>("");
   const searchBoxRef = useRef<HTMLInputElement | null>(null);
+
+  const location = useLocation();
+  const [search, setSearch] = useState<string>(() => {
+    return location.state?.search || "";
+  });
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
 
   const {
     isLoading,
     data: res,
     error,
   } = useQuery({
-    queryKey: ["tracks", String(page), genre, search],
+    queryKey: ["tracks", String(page), genre, debouncedSearch],
     queryFn: async () => {
       const res = await callApi<Track[]>({
         method: "get",
-        endpoint: `/tracks?page=${page}&limit=12&genre=${genre}&search=${search}`,
+        endpoint: `/tracks?page=${page}&limit=12&genre=${genre}&search=${encodeURIComponent(debouncedSearch)}`,
         withAuth: false,
       });
 
@@ -60,6 +66,21 @@ export default function Tracks() {
   const tracks = res?.data || [];
   const totalPages = res?.pagination?.totalPage || 1;
 
+  // Handle search box functionality
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 500);
+
+    return () => clearTimeout(timeout);
+  }, [search]);
+
+  useEffect(() => {
+    const resetPage = () => setPage(1);
+    resetPage();
+  }, [debouncedSearch, genre]);
+
+  // Handle pagination card functionality
   useEffect(() => {
     const updateStates = () => {
       setPageNumbers(
@@ -86,22 +107,6 @@ export default function Tracks() {
     setPageNumbers([newPageNumber, ...pageNumbers.slice(0, -1)]);
   }
 
-  const handleSearchKeyDown = (
-    event: React.KeyboardEvent<HTMLInputElement>,
-  ) => {
-    if (event.key === "Enter") {
-      setSearch(searchBoxRef.current?.value.trim() || "");
-    }
-  };
-
-  const handleSearchBoxChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    if (event.target.value === "") {
-      setSearch("");
-    }
-  };
-
   return (
     <>
       <Header />
@@ -111,14 +116,15 @@ export default function Tracks() {
           <div className="bg-white flex flex-row flex-nowrap items-center m-4 max-w-xl min-[600px]:mx-auto">
             <input
               ref={searchBoxRef}
-              onChange={handleSearchBoxChange}
-              onKeyDown={handleSearchKeyDown}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
               id="tracks-search-box"
               placeholder="Find the best beat for your song.."
               className="border border-white min-h-full w-full p-2 focus:outline-none"
               type="text"
             />
             <button
+              title="Search Tracks"
               onClick={() => {
                 setSearch(searchBoxRef.current?.value.trim() || "");
               }}
