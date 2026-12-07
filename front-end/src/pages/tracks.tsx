@@ -9,7 +9,7 @@ import TrackCardSkeleton from "../components/trackCardSkeleton";
 import TrackCard from "../components/trackCard";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 function MenuBtn({
   activeMenu,
@@ -40,10 +40,27 @@ export default function Tracks() {
   const searchBoxRef = useRef<HTMLInputElement | null>(null);
 
   const location = useLocation();
+  const navigate = useNavigate();
   const [search, setSearch] = useState<string>(() => {
     return location.state?.search || "";
   });
   const [debouncedSearch, setDebouncedSearch] = useState(search);
+
+  useEffect(() => {
+    if (location.state?.search) {
+      navigate(location.pathname, {
+        replace: true,
+        state: null,
+      });
+    }
+  }, [location, navigate]);
+
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  }, [page]);
 
   const {
     isLoading,
