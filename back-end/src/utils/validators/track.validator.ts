@@ -35,12 +35,12 @@ export const trackBodySchema = Joi.object({
 
 /* Get all track querybody schema */
 export const trackQueriesSchema = Joi.object({
-  page: Joi.number().optional().default(1),
-  limit: Joi.number().optional().default(10),
-  genre: Joi.string().optional().default(""),
-  search: Joi.string().optional().default(""),
-  type: Joi.string().optional().default(""),
-  tags: Joi.any().optional().default(""),
+  page: Joi.number().empty("").default(1),
+  limit: Joi.number().empty("").default(10),
+  genre: Joi.string().empty(""),
+  search: Joi.string().empty(""),
+  type: Joi.string().empty(""),
+  tags: Joi.any().empty(""),
 });
 
 /* validate track id in the parameter */
