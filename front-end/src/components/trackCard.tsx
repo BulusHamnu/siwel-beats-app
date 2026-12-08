@@ -1,9 +1,9 @@
 import { Heart, ShoppingCart, Play, Pause } from "lucide-react";
 import { formatAmount } from "../helpers/helpers";
-// Download
 import usePlayer from "../hooks/usePlayer";
 import useLicenseModal from "../hooks/useLicenseModal";
 import { MoonLoader } from "react-spinners";
+import { useNavigate } from "react-router-dom";
 
 export interface Track {
   _id: string;
@@ -29,6 +29,7 @@ function TrackCard({ track }: { track: Track }) {
   const { playSong, isPlaying, isLoading, currentSongId, stopSong } =
     usePlayer();
   const { showLicenseModal } = useLicenseModal();
+  const navigate = useNavigate();
 
   function toggleSong(songId: string) {
     if (isPlaying && currentSongId === songId) {
@@ -39,7 +40,10 @@ function TrackCard({ track }: { track: Track }) {
   }
 
   return (
-    <div className="border border-white max-w-100 w-full p-2 bg-[#4278B9] cursor-pointer rounded-lg min-h-full flex flex-col flex-nowrap place-self-center">
+    <div
+      onClick={() => navigate(`/tracks/${track._id}`)}
+      className="border border-white max-w-100 w-full p-2 bg-[#4278B9] cursor-pointer rounded-lg min-h-full flex flex-col flex-nowrap place-self-center"
+    >
       <div className="cover-image min-h-64 max-h-64 overflow-hidden relative flex-1">
         <img
           className="w-full h-full object-cover"
@@ -47,7 +51,8 @@ function TrackCard({ track }: { track: Track }) {
           alt={`${track.title} track cover`}
         />
         <div
-          onClick={() => {
+          onClick={(e) => {
+            e.stopPropagation();
             toggleSong(track._id);
           }}
           className="grid place-items-center absolute top-0 left-0 right-0 bottom-0 p-2 bg-[rgba(255,255,255,0.4)] rounded-full h-fit w-fit m-auto"
@@ -80,18 +85,24 @@ function TrackCard({ track }: { track: Track }) {
             Price <span>{formatAmount(track.basicPrice)}</span>
           </p>
           <div className="flex flex-row gap-4 items-center flex-nowrap">
-            <span className="p-1 border border-white rounded cursor-pointer hover:bg-[#10458a] transition-colors duration-300">
+            <span
+              onClick={(e) => {
+                e.stopPropagation();
+                window.alert("Not available yet.");
+              }}
+              className="p-1 border border-white rounded cursor-pointer hover:bg-[#10458a] transition-colors duration-300"
+            >
               <Heart size={22} />
             </span>
             <span
-              onClick={() => showLicenseModal(track)}
+              onClick={(e) => {
+                e.stopPropagation();
+                showLicenseModal(track);
+              }}
               className="p-1 border border-white rounded cursor-pointer hover:bg-[#10458a] transition-colors duration-300"
             >
               <ShoppingCart size={22} />
             </span>
-            {/* <span className="p-1 border border-white rounded cursor-pointer hover:bg-[#10458a] transition-colors duration-300">
-              <Download size={22} />
-            </span> */}
           </div>
         </div>
       </div>

@@ -14,6 +14,7 @@ import UserRoutesGuard from "./components/userRoutesGuard";
 import ScrollToTop from "./components/scrollToTop";
 import OauthCallback from "./pages/callback";
 import Tracks from "./pages/tracks";
+import TrackDetails from "./pages/track";
 
 const queryClient = new QueryClient();
 
@@ -47,6 +48,7 @@ function App() {
                   <Route path="/oauth/callback" element={<OauthCallback />} />
 
                   <Route path="/tracks" element={<Tracks />} />
+                  <Route path="/tracks/:slug" element={<TrackDetails />} />
                   <Route path="/cart" element={<Cart />} />
 
                   {/* User Routes */}

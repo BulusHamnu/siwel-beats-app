@@ -1,0 +1,17 @@
+.heading {
+  width: fit-content;
+  position: relative;
+}
+
+.heading::before {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 3px;
+  background-color: var(--text-color);
+  position: absolute;
+  bottom: -30%;
+  left: 0;
+  border-radius: 0.1rem 0;
+  z-index: 2;
+}
