@@ -20,12 +20,15 @@ function MenuBtn({
   value: string;
   setGenre: (value: string) => void;
 }) {
+  const current = activeMenu.toLowerCase() || "all";
+  const isActive = value.toLowerCase() === current;
+
   return (
     <button
       onClick={() =>
         value.toLowerCase() === "all" ? setGenre("") : setGenre(value)
       }
-      className={`${value.toLowerCase() === activeMenu.toLowerCase() ? "border-b border-amber-50" : ""} shrink-0 text-white font-bold cursor-pointer py-3 px-7 whitespace-nowrap hover:bg-[#6EACDA]/25 transition duration-300 ease-in-out`}
+      className={`${isActive ? "border-b border-amber-50" : ""} shrink-0 text-white font-bold cursor-pointer py-3 px-7 whitespace-nowrap hover:bg-[#6EACDA]/25 transition duration-300 ease-in-out`}
     >
       {value}
     </button>
