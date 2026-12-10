@@ -21,6 +21,11 @@ import TrackDetailsSkeleton from "../components/trackDetailsPlaceholder";
 import CommentSkeleton from "../components/commentSkeleton";
 import { useEffect, useState } from "react";
 import { type AxiosError } from "axios";
+import TrackCard from "../components/trackCard";
+import TracksContainer from "../components/tracksContainer";
+// import TrackCardSkeleton from "../components/trackCardSkeleton";
+import { motion } from "motion/react";
+import TrackCardSkeleton from "../components/trackCardSkeleton";
 
 /* Track Details Page */
 export default function TrackDetails() {
@@ -202,7 +207,7 @@ export default function TrackDetails() {
             {trackErrCode === "TRACK_NOT_FOUND" ? (
               <h1>Track Not Found.</h1>
             ) : (
-              <h1>Unable to retrieve track.</h1>
+              <h1>Unable To Retrieve Track.</h1>
             )}
           </div>
         )}
@@ -246,6 +251,48 @@ export default function TrackDetails() {
           </section>
         ) : (
           ""
+        )}
+
+        {/* Related Track Section */}
+        {trackErr ? (
+          ""
+        ) : (
+          <section
+            id="related-track"
+            className="w-full mt-25 mx-auto px-5 md:px-7 text-white"
+          >
+            <h2
+              id="related-track-heading"
+              style={{ fontSize: "1.7rem", marginInline: "auto" }}
+              className="text-left max-w-238"
+            >
+              Related Tracks
+            </h2>
+            {loadingTracks ? (
+              <TracksContainer>
+                {Array.from({ length: 4 }).map((_, index) => (
+                  <TrackCardSkeleton key={index} />
+                ))}
+              </TracksContainer>
+            ) : track && track.relatedTrack.length > 0 ? (
+              <TracksContainer>
+                {track.relatedTrack.map((track: Track) => (
+                  <motion.div
+                    variants={{
+                      hidden: { opacity: 0, y: 30 },
+                      visible: { opacity: 1, y: 0 },
+                      exit: { opacity: 0, y: -30 },
+                    }}
+                    key={track._id}
+                  >
+                    <TrackCard key={track._id} track={track} />
+                  </motion.div>
+                ))}
+              </TracksContainer>
+            ) : (
+              <h3 style={{ marginTop: "1rem" }}>No Related Tracks.</h3>
+            )}
+          </section>
         )}
       </main>
       <Footer />
