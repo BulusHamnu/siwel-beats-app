@@ -704,7 +704,7 @@ function ForgetPasswordPanel() {
       navigate("/auth/login");
     },
     onError: (error: any) => {
-      const errCode: string = error.response.data.error.code;
+      const errCode: string = error?.response?.data?.error.code;
 
       switch (errCode) {
         case "VALIDATION_ERROR": {

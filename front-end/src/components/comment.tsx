@@ -20,12 +20,15 @@ export default function CommentItem({ comment }: { comment: Comment }) {
 
   return (
     <div>
-      <div className="bg-[#6EACDA]/5 grid grid-cols-[50px_1fr] p-3 gap-4 text-white mb-2">
-        <img
-          className="rounded-full border border-white"
-          src={comment.user.avatar}
-          alt={`${comment.user.username} profile.`}
-        />
+      <div className="bg-[#6EACDA]/5 grid grid-cols-[52px_1fr] p-3 gap-4 text-white mb-2">
+        <div className="size-13 rounded-full max-w-full overflow-hidden border border-white">
+          <img
+            className="object-cover w-full h-full"
+            src={comment.user.avatar || "/dp.jpeg"}
+            alt={`${comment.user.username || "Anonymous user"} profile.`}
+          />
+        </div>
+
         <div className="text-left">
           <small>{comment.user.username}</small>
           <p style={{ fontSize: "1.1rem" }}>{comment.content}</p>

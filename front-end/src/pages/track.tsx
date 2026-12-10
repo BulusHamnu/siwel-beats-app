@@ -11,7 +11,7 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import usePlayer from "../hooks/usePlayer";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import callApi from "../lib/callApi";
 import type { Track } from "../components/trackCard";
 import { formatAmount } from "../helpers/helpers";
@@ -26,6 +26,8 @@ import TracksContainer from "../components/tracksContainer";
 // import TrackCardSkeleton from "../components/trackCardSkeleton";
 import { motion } from "motion/react";
 import TrackCardSkeleton from "../components/trackCardSkeleton";
+import useAuth from "../hooks/useAuth";
+import toast from "react-hot-toast";
 
 /* Track Details Page */
 export default function TrackDetails() {
@@ -39,8 +41,13 @@ export default function TrackDetails() {
     currentSongId,
     stopSong,
   } = usePlayer();
+  const { data: user } = useAuth();
   const [trackErrCode, setTrackErrCode] = useState<string | null>(null);
+  const [commentContent, setCommentContent] = useState("");
 
+  const queryClient = useQueryClient();
+
+  /* Retrieve Track */
   const {
     isLoading: loadingTracks,
     data: track,
@@ -97,6 +104,61 @@ export default function TrackDetails() {
       playSong(songId);
     }
   }
+
+  /* Post Comment Mutation */
+  const postCommentMutation = useMutation({
+    mutationFn: async (data) => {
+      const res = await callApi<null>({
+        endpoint: `/tracks/${slug}/comments`,
+        method: "post",
+        body: data,
+      });
+
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Comment posted successfully!", {
+        duration: 5000,
+        id: "comment-posted",
+        position: "top-center",
+      });
+
+      setCommentContent("");
+      queryClient.invalidateQueries({ queryKey: ["track", slug, "comments"] });
+    },
+    onError: (error: any) => {
+      const errCode: string = error?.response.data.error.code;
+
+      switch (errCode) {
+        case "VALIDATION_ERROR": {
+          toast.error("Please write a valid comment before posting.", {
+            duration: 5000,
+            id: "comment-validation-error",
+            position: "top-center",
+          });
+          break;
+        }
+
+        case "AUTH_TOKEN_REQUIRED": {
+          toast.error("You need to log in to post a comment.", {
+            duration: 5000,
+            id: "comment-auth-error",
+            position: "top-center",
+          });
+          break;
+        }
+
+        default: {
+          toast.error("An error occurred while posting your comment.", {
+            duration: 5000,
+            id: "comment-post-error",
+            position: "top-center",
+          });
+          break;
+        }
+      }
+    },
+  });
 
   return (
     <>
@@ -247,6 +309,35 @@ export default function TrackDetails() {
                   </h2>
                 </div>
               )}
+            </div>
+            <div className="mt-6 bg-[#6EACDA]/5 grid grid-cols-1 md:grid-cols-[1fr_120px] p-3 gap-7 md:gap-4 text-white mb-2">
+              <div className="grid grid-cols-[52px_1fr] gap-4">
+                <div className="size-12 md:size-13 rounded-full max-w-full overflow-hidden border border-white">
+                  <img
+                    className="object-cover w-full h-full"
+                    src={user?.avatar || "/dp.jpeg"}
+                    alt={`${user?.username || "Anonymous user"} profile.`}
+                  />
+                </div>
+                <textarea
+                  onChange={(e) => setCommentContent(e.target.value)}
+                  value={commentContent}
+                  placeholder="What do you think bout this track?"
+                  className="h-25 md:15 w-full focus:outline-none text-white border border-white/50 p-2"
+                />
+              </div>
+              <button
+                onClick={() => {
+                  const body: any = {
+                    content: commentContent,
+                  };
+
+                  postCommentMutation.mutate(body);
+                }}
+                className="button-primary h-12.5"
+              >
+                {postCommentMutation.isPending ? "Posting" : "Post"}
+              </button>
             </div>
           </section>
         ) : (
