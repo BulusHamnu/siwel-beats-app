@@ -114,6 +114,15 @@ export default function CommentItem({
           break;
         }
 
+        case "AUTH_TOKEN_REQUIRED": {
+          toast.error("Please log in to like this comment.", {
+            duration: 5000,
+            id: "comment-auth-required",
+            position: "top-center",
+          });
+          break;
+        }
+
         default: {
           toast.error("Something went wrong. Please try again.", {
             duration: 5000,
@@ -140,16 +149,15 @@ export default function CommentItem({
         <div className="text-left">
           <small>{comment.user.username}</small>
           <p style={{ fontSize: "1.1rem" }}>{comment.content}</p>
-          <div className="mt-3 flex flex-row flex-nowrap gap-4 items-center justify-between">
-            <div className="flex flex-row flex-nowrap gap-4 items-center">
-              <button
-                onClick={() => likeCommentMutation.mutate()}
-                className="cursor-pointer flex flex-row flex-nowrap gap-2 items-center"
-              >
-                <ThumbsUp size={20} /> {comment.likes}
-              </button>
-              <button className="cursor-pointer">Reply</button>
-            </div>
+          <div className="mt-3 flex flex-row flex-nowrap gap-4 items-center">
+            <button
+              onClick={() => likeCommentMutation.mutate()}
+              className="cursor-pointer flex flex-row flex-nowrap gap-2 items-center"
+            >
+              <ThumbsUp size={20} /> {comment.likes}
+            </button>
+            <button className="cursor-pointer">Reply</button>
+
             {comment.user.id === user?.id ? (
               <button
                 disabled={deleteCommentMutation.isPending}
