@@ -1,5 +1,9 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ThumbsUp, ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
+import callApi from "../lib/callApi";
+import toast from "react-hot-toast";
+import useAuth from "../hooks/useAuth";
 
 export interface Comment {
   id: string;
@@ -15,8 +19,64 @@ export interface Comment {
   replies: Comment[];
 }
 
-export default function CommentItem({ comment }: { comment: Comment }) {
+export default function CommentItem({
+  comment,
+  trackId,
+}: {
+  comment: Comment;
+  trackId: string;
+}) {
   const [showReplies, setShowReplies] = useState(false);
+  const queryClient = useQueryClient();
+  const { data: user } = useAuth();
+
+  const deleteCommentMutation = useMutation({
+    mutationFn: async () => {
+      const res = await callApi<null>({
+        endpoint: `/tracks/${trackId}/comments/${comment.id}`,
+        method: "delete",
+      });
+
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Comment deleted successfully!", {
+        duration: 5000,
+        id: "comment-deleted",
+        position: "top-center",
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["track", trackId, "comments"],
+      });
+    },
+    onError: (error: any) => {
+      const errCode: string = error?.response?.data.error.code;
+
+      switch (errCode) {
+        case "COMMENT_NOT_FOUND": {
+          toast.error(
+            "This comment could not be found. It may have already been deleted.",
+            {
+              duration: 5000,
+              id: "comment-not-found",
+              position: "top-center",
+            },
+          );
+          break;
+        }
+
+        default: {
+          toast.error("Something went wrong. Please try again.", {
+            duration: 5000,
+            id: "comment-delete-error",
+            position: "top-center",
+          });
+          break;
+        }
+      }
+    },
+  });
 
   return (
     <div>
@@ -32,11 +92,26 @@ export default function CommentItem({ comment }: { comment: Comment }) {
         <div className="text-left">
           <small>{comment.user.username}</small>
           <p style={{ fontSize: "1.1rem" }}>{comment.content}</p>
-          <div className="mt-3 flex flex-row flex-nowrap gap-4 items-center">
-            <button className="cursor-pointer flex flex-row flex-nowrap gap-2 items-center">
-              <ThumbsUp size={20} /> {comment.likes}
-            </button>
-            <button className="cursor-pointer">Reply</button>
+          <div className="mt-3 flex flex-row flex-nowrap gap-4 items-center justify-between">
+            <div className="flex flex-row flex-nowrap gap-4 items-center">
+              <button className="cursor-pointer flex flex-row flex-nowrap gap-2 items-center">
+                <ThumbsUp size={20} /> {comment.likes}
+              </button>
+              <button className="cursor-pointer">Reply</button>
+            </div>
+            {comment.user.id === user?.id ? (
+              <button
+                disabled={deleteCommentMutation.isPending}
+                onClick={() => {
+                  deleteCommentMutation.mutate();
+                }}
+                className="cursor-pointer disabled:cursor-not-allowed text-red-700"
+              >
+                {deleteCommentMutation.isPending ? "Deleting" : "Delete"}
+              </button>
+            ) : (
+              ""
+            )}
           </div>
           {/* SHow replies btn */}
           {comment.replies.length > 0 && (
@@ -59,7 +134,7 @@ export default function CommentItem({ comment }: { comment: Comment }) {
       {showReplies && (
         <div className="ml-5 md:ml-8 pl-2 md:pl-4 border-l border-white/20">
           {comment.replies.map((reply) => (
-            <CommentItem key={reply.id} comment={reply} />
+            <CommentItem trackId={trackId} key={reply.id} comment={reply} />
           ))}
         </div>
       )}

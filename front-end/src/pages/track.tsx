@@ -117,17 +117,18 @@ export default function TrackDetails() {
       return res.data;
     },
     onSuccess: () => {
+      setCommentContent("");
+
       toast.success("Comment posted successfully!", {
         duration: 5000,
         id: "comment-posted",
         position: "top-center",
       });
 
-      setCommentContent("");
       queryClient.invalidateQueries({ queryKey: ["track", slug, "comments"] });
     },
     onError: (error: any) => {
-      const errCode: string = error?.response.data.error.code;
+      const errCode: string = error?.response?.data.error.code;
 
       switch (errCode) {
         case "VALIDATION_ERROR": {
@@ -300,7 +301,11 @@ export default function TrackDetails() {
             <div className="mt-7">
               {comments.length > 0 ? (
                 comments.map((comment) => (
-                  <CommentItem key={comment.id} comment={comment} />
+                  <CommentItem
+                    key={comment.id}
+                    comment={comment}
+                    trackId={slug || ""}
+                  />
                 ))
               ) : (
                 <div className="mt-7 p-6 bg-[#6EACDA]/5">
@@ -327,6 +332,7 @@ export default function TrackDetails() {
                 />
               </div>
               <button
+                disabled={postCommentMutation.isPending}
                 onClick={() => {
                   const body: any = {
                     content: commentContent,
@@ -334,7 +340,7 @@ export default function TrackDetails() {
 
                   postCommentMutation.mutate(body);
                 }}
-                className="button-primary h-12.5"
+                className="button-primary h-12.5 disabled:cursor-not-allowed"
               >
                 {postCommentMutation.isPending ? "Posting" : "Post"}
               </button>
