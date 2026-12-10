@@ -78,6 +78,54 @@ export default function CommentItem({
     },
   });
 
+  const likeCommentMutation = useMutation({
+    mutationFn: async () => {
+      const res = await callApi<null>({
+        endpoint: `/tracks/${trackId}/comments/${comment.id}/likes`,
+        method: "post",
+      });
+
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Comment liked successfully.", {
+        duration: 5000,
+        id: "comment-liked",
+        position: "top-center",
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["track", trackId, "comments"],
+      });
+    },
+    onError: (error: any) => {
+      const errCode: string = error?.response?.data.error.code;
+
+      switch (errCode) {
+        case "COMMENT_NOT_FOUND": {
+          toast.error(
+            "This comment could not be found. It may have already been deleted.",
+            {
+              duration: 5000,
+              id: "comment-not-found",
+              position: "top-center",
+            },
+          );
+          break;
+        }
+
+        default: {
+          toast.error("Something went wrong. Please try again.", {
+            duration: 5000,
+            id: "comment-like-error",
+            position: "top-center",
+          });
+          break;
+        }
+      }
+    },
+  });
+
   return (
     <div>
       <div className="bg-[#6EACDA]/5 grid grid-cols-[52px_1fr] p-3 gap-4 text-white mb-2">
@@ -94,7 +142,10 @@ export default function CommentItem({
           <p style={{ fontSize: "1.1rem" }}>{comment.content}</p>
           <div className="mt-3 flex flex-row flex-nowrap gap-4 items-center justify-between">
             <div className="flex flex-row flex-nowrap gap-4 items-center">
-              <button className="cursor-pointer flex flex-row flex-nowrap gap-2 items-center">
+              <button
+                onClick={() => likeCommentMutation.mutate()}
+                className="cursor-pointer flex flex-row flex-nowrap gap-2 items-center"
+              >
                 <ThumbsUp size={20} /> {comment.likes}
               </button>
               <button className="cursor-pointer">Reply</button>
