@@ -54,7 +54,7 @@ export default function CommentItem({ comment }: { comment: Comment }) {
       </div>
       {/* Comment Replies  */}
       {showReplies && (
-        <div className="ml-8 pl-4 border-l border-white/20">
+        <div className="ml-5 md:ml-8 pl-2 md:pl-4 border-l border-white/20">
           {comment.replies.map((reply) => (
             <CommentItem key={reply.id} comment={reply} />
           ))}
