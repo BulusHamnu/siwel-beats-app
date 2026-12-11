@@ -302,20 +302,20 @@ export default function CommentItem({
 
   if (isEditing) {
     return (
-      <div className="mt-6 bg-[#6EACDA]/5 grid grid-cols-1 md:grid-cols-[1fr_120px] p-3 gap-7 md:gap-4 text-white mb-2">
+      <div className="mt-6 bg-[#6EACDA]/5 grid grid-cols-1 md:grid-cols-[2fr_1fr] p-3 gap-7 md:gap-4 text-white mb-2">
         <textarea
           onChange={(e) => setEditCommentContent(e.target.value)}
           value={editCommentContent}
           placeholder="What do you think bout this track?"
-          className="h-25 md:h-full w-full focus:outline-none text-white border border-white/50 p-2"
+          className="h-30 md:h-full w-full focus:outline-none text-white border border-white/50 p-2"
         />
-        <div className="flex flex-col flex-nowrap gap-2">
+        <div className="flex flex-row flex-nowrap gap-2 items-center">
           <button
             onClick={() => {
               setIsEditing(false);
               setEditCommentContent(comment.content);
             }}
-            className="bg-blue-700 p-2 cursor-pointer transition-all ease-in rounded hover:bg-blue-800 h-12.5 disabled:cursor-not-allowed"
+            className="w-full bg-blue-700 p-2 cursor-pointer transition-all ease-in rounded hover:bg-blue-800 h-12.5 disabled:cursor-not-allowed"
           >
             Cancel
           </button>
@@ -328,7 +328,7 @@ export default function CommentItem({
 
               updateCommentMutation.mutate(body);
             }}
-            className="bg-green-700 p-2 cursor-pointer transition-all ease-in rounded hover:bg-green-800 h-12.5 disabled:cursor-not-allowed"
+            className="w-full bg-green-700 p-2 cursor-pointer transition-all ease-in rounded hover:bg-green-800 h-12.5 disabled:cursor-not-allowed"
           >
             {updateCommentMutation.isPending ? "Saving" : "Save"}
           </button>
