@@ -41,6 +41,8 @@ export default function CommentItem({
   const queryClient = useQueryClient();
   const { data: user } = useAuth();
   const [currentUserLiked, setCurrentUserLiked] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editCommentContent, setEditCommentContent] = useState("");
 
   const {
     // isLoading,
@@ -70,6 +72,61 @@ export default function CommentItem({
       }
     }
   }, [commentLikes, user]);
+
+  useEffect(() => {
+    (() => setEditCommentContent(comment.content))();
+  }, [comment.content]);
+
+  const updateCommentMutation = useMutation({
+    mutationFn: async (body) => {
+      const res = await callApi<null>({
+        endpoint: `/tracks/${trackId}/comments/${comment.id}`,
+        method: "patch",
+        body,
+      });
+
+      return res.data;
+    },
+    onSuccess: () => {
+      setIsEditing(false);
+
+      toast.success("Your comment has been updated.", {
+        duration: 5000,
+        id: "comment-updated",
+        position: "top-center",
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["track", trackId, "comments"],
+      });
+    },
+    onError: (error: any) => {
+      const errCode: string = error?.response?.data.error.code;
+
+      switch (errCode) {
+        case "COMMENT_NOT_FOUND": {
+          toast.error(
+            "This comment could not be found. It may have already been deleted.",
+            {
+              duration: 5000,
+              id: "comment-not-found",
+              position: "top-center",
+            },
+          );
+          break;
+        }
+
+        default: {
+          toast.error("Something went wrong. Please try again.", {
+            duration: 5000,
+            id: "comment-update-error",
+            position: "top-center",
+          });
+          break;
+        }
+      }
+    },
+  });
 
   const deleteCommentMutation = useMutation({
     mutationFn: async () => {
@@ -242,79 +299,134 @@ export default function CommentItem({
     },
   });
 
-  return (
-    <div>
-      <div className="bg-[#6EACDA]/5 grid grid-cols-[52px_1fr] p-3 gap-4 text-white mb-2">
-        <div className="size-13 rounded-full max-w-full overflow-hidden border border-white">
-          <img
-            className="object-cover w-full h-full"
-            src={comment.user.avatar || "/dp.jpeg"}
-            alt={`${comment.user.username || "Anonymous user"} profile.`}
-          />
-        </div>
+  if (isEditing) {
+    return (
+      <div className="mt-6 bg-[#6EACDA]/5 grid grid-cols-1 md:grid-cols-[1fr_120px] p-3 gap-7 md:gap-4 text-white mb-2">
+        <textarea
+          onChange={(e) => setEditCommentContent(e.target.value)}
+          value={editCommentContent}
+          placeholder="What do you think bout this track?"
+          className="h-25 md:h-full w-full focus:outline-none text-white border border-white/50 p-2"
+        />
+        <div className="flex flex-col flex-nowrap gap-2">
+          <button
+            onClick={() => {
+              setIsEditing(false);
+              setEditCommentContent(comment.content);
+            }}
+            className="bg-blue-700 p-2 cursor-pointer transition-all ease-in rounded hover:bg-blue-800 h-12.5 disabled:cursor-not-allowed"
+          >
+            Cancel
+          </button>
+          <button
+            disabled={updateCommentMutation.isPending}
+            onClick={() => {
+              const body: any = {
+                content: editCommentContent,
+              };
 
-        <div className="text-left">
-          <small>{comment.user.username}</small>
-          <p style={{ fontSize: "1.1rem" }}>{comment.content}</p>
-          <div className="mt-3 flex flex-row flex-nowrap gap-4 items-center">
-            <button
-              onClick={() => {
-                if (currentUserLiked) {
-                  unlikeCommentMutation.mutate();
-                } else {
-                  likeCommentMutation.mutate();
-                }
-              }}
-              className="cursor-pointer flex flex-row flex-nowrap gap-2 items-center"
-            >
-              {currentUserLiked ? (
-                <ThumbsUp fill="white" size={20} />
-              ) : (
-                <ThumbsUp size={20} />
-              )}
-              {commentLikes?.likesCount || 0}
-            </button>
-            <button className="cursor-pointer">Reply</button>
-
-            {comment.user.id === user?.id ? (
-              <button
-                disabled={deleteCommentMutation.isPending}
-                onClick={() => {
-                  deleteCommentMutation.mutate();
-                }}
-                className="cursor-pointer disabled:cursor-not-allowed text-red-700"
-              >
-                {deleteCommentMutation.isPending ? "Deleting" : "Delete"}
-              </button>
-            ) : (
-              ""
-            )}
-          </div>
-          {/* SHow replies btn */}
-          {comment.replies.length > 0 && (
-            <button
-              onClick={() => setShowReplies((prev) => !prev)}
-              className="mt-3 cursor-pointer flex flex-row flex-nowrap gap-1 items-center text-sm"
-            >
-              {showReplies ? (
-                <ChevronUp size={18} />
-              ) : (
-                <ChevronDown size={18} />
-              )}
-              {comment.replies.length}{" "}
-              {comment.replies.length === 1 ? "reply" : "replies"}
-            </button>
-          )}
+              updateCommentMutation.mutate(body);
+            }}
+            className="bg-green-700 p-2 cursor-pointer transition-all ease-in rounded hover:bg-green-800 h-12.5 disabled:cursor-not-allowed"
+          >
+            {updateCommentMutation.isPending ? "Saving" : "Save"}
+          </button>
         </div>
       </div>
-      {/* Comment Replies  */}
-      {showReplies && (
-        <div className="ml-5 md:ml-8 pl-2 md:pl-4 border-l border-white/20">
-          {comment.replies.map((reply) => (
-            <CommentItem trackId={trackId} key={reply.id} comment={reply} />
-          ))}
+    );
+  } else {
+    return (
+      <div>
+        <div className="bg-[#6EACDA]/5 grid grid-cols-[52px_1fr] p-3 gap-4 text-white mb-2">
+          <div className="size-13 rounded-full max-w-full overflow-hidden border border-white">
+            <img
+              className="object-cover w-full h-full"
+              src={comment.user.avatar || "/dp.jpeg"}
+              alt={`${comment.user.username || "Anonymous user"} profile.`}
+            />
+          </div>
+
+          <div className="text-left">
+            <small>{comment.user.username}</small>
+            <p style={{ fontSize: "1.1rem" }}>{comment.content}</p>
+            <div className="mt-3 flex flex-row flex-nowrap gap-4 items-center">
+              {/* Like Button */}
+              <button
+                onClick={() => {
+                  if (currentUserLiked) {
+                    unlikeCommentMutation.mutate();
+                  } else {
+                    likeCommentMutation.mutate();
+                  }
+                }}
+                className="cursor-pointer flex flex-row flex-nowrap gap-2 items-center"
+              >
+                {currentUserLiked ? (
+                  <ThumbsUp fill="white" size={20} />
+                ) : (
+                  <ThumbsUp size={20} />
+                )}
+                {commentLikes?.likesCount || 0}
+              </button>
+              {/* Reply Button */}
+              <button className="cursor-pointer">Reply</button>
+
+              {/* Edit Button */}
+              {comment.user.id === user?.id ? (
+                <button
+                  // disabled={}
+                  onClick={() => {
+                    setIsEditing(true);
+                  }}
+                  className="cursor-pointer disabled:cursor-not-allowed"
+                >
+                  Edit
+                </button>
+              ) : (
+                ""
+              )}
+
+              {/* Delete Button */}
+              {comment.user.id === user?.id ? (
+                <button
+                  disabled={deleteCommentMutation.isPending}
+                  onClick={() => {
+                    deleteCommentMutation.mutate();
+                  }}
+                  className="cursor-pointer disabled:cursor-not-allowed text-red-700"
+                >
+                  {deleteCommentMutation.isPending ? "Deleting" : "Delete"}
+                </button>
+              ) : (
+                ""
+              )}
+            </div>
+            {/* SHow replies btn */}
+            {comment.replies.length > 0 && (
+              <button
+                onClick={() => setShowReplies((prev) => !prev)}
+                className="mt-3 cursor-pointer flex flex-row flex-nowrap gap-1 items-center text-sm"
+              >
+                {showReplies ? (
+                  <ChevronUp size={18} />
+                ) : (
+                  <ChevronDown size={18} />
+                )}
+                {comment.replies.length}{" "}
+                {comment.replies.length === 1 ? "reply" : "replies"}
+              </button>
+            )}
+          </div>
         </div>
-      )}
-    </div>
-  );
+        {/* Comment Replies  */}
+        {showReplies && (
+          <div className="ml-5 md:ml-8 pl-2 md:pl-4 border-l border-white/20">
+            {comment.replies.map((reply) => (
+              <CommentItem trackId={trackId} key={reply.id} comment={reply} />
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
 }
