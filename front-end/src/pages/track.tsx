@@ -334,13 +334,26 @@ export default function TrackDetails() {
               <button
                 disabled={postCommentMutation.isPending}
                 onClick={() => {
+                  if (!commentContent) {
+                    toast.error(
+                      "Please write a valid comment before posting.",
+                      {
+                        duration: 5000,
+                        id: "comment-validation-error",
+                        position: "top-center",
+                      },
+                    );
+
+                    return;
+                  }
+
                   const body: any = {
                     content: commentContent,
                   };
 
                   postCommentMutation.mutate(body);
                 }}
-                className="button-primary h-12.5 disabled:cursor-not-allowed"
+                className="bg-[#042e61]/70 p-2 cursor-pointer transition-all ease-in rounded hover:bg-[#042e61] h-12.5 disabled:cursor-not-allowed border border-white/50"
               >
                 {postCommentMutation.isPending ? "Posting" : "Post"}
               </button>
