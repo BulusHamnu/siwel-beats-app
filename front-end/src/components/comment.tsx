@@ -1,6 +1,6 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ThumbsUp, ChevronDown, ChevronUp } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import callApi from "../lib/callApi";
 import toast from "react-hot-toast";
 import useAuth from "../hooks/useAuth";
@@ -19,6 +19,17 @@ export interface Comment {
   replies: Comment[];
 }
 
+export interface CommentLikes {
+  likesCount: number;
+  likedBy: [
+    {
+      id: string;
+      username: string;
+      avatar: string;
+    },
+  ];
+}
+
 export default function CommentItem({
   comment,
   trackId,
@@ -29,6 +40,36 @@ export default function CommentItem({
   const [showReplies, setShowReplies] = useState(false);
   const queryClient = useQueryClient();
   const { data: user } = useAuth();
+  const [currentUserLiked, setCurrentUserLiked] = useState(false);
+
+  const {
+    // isLoading,
+    data: commentLikes,
+    // error,
+  } = useQuery({
+    queryKey: [trackId, "comments", comment.id, "likes"],
+    queryFn: async () => {
+      const res = await callApi<CommentLikes>({
+        method: "get",
+        endpoint: `/tracks/${trackId}/comments/${comment.id}/likes`,
+        withAuth: false,
+      });
+
+      return res.data;
+    },
+  });
+
+  useEffect(() => {
+    if (commentLikes) {
+      const likedBy = commentLikes.likedBy.map((user) => user.id);
+
+      if (likedBy.includes(user?.id)) {
+        (() => setCurrentUserLiked(true))();
+      } else {
+        (() => setCurrentUserLiked(false))();
+      }
+    }
+  }, [commentLikes, user]);
 
   const deleteCommentMutation = useMutation({
     mutationFn: async () => {
@@ -88,14 +129,14 @@ export default function CommentItem({
       return res.data;
     },
     onSuccess: () => {
-      toast.success("Comment liked successfully.", {
+      toast.success("You liked this comment.", {
         duration: 5000,
         id: "comment-liked",
         position: "top-center",
       });
 
       queryClient.invalidateQueries({
-        queryKey: ["track", trackId, "comments"],
+        queryKey: [trackId, "comments", comment.id, "likes"],
       });
     },
     onError: (error: any) => {
@@ -135,6 +176,72 @@ export default function CommentItem({
     },
   });
 
+  const unlikeCommentMutation = useMutation({
+    mutationFn: async () => {
+      const res = await callApi<null>({
+        endpoint: `/tracks/${trackId}/comments/${comment.id}/likes`,
+        method: "delete",
+      });
+
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("You removed your like.", {
+        duration: 5000,
+        id: "comment-unliked",
+        position: "top-center",
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: [trackId, "comments", comment.id, "likes"],
+      });
+    },
+    onError: (error: any) => {
+      const errCode: string = error?.response?.data.error.code;
+
+      switch (errCode) {
+        case "LIKE_NOT_FOUND": {
+          toast.error("You haven't liked this comment.", {
+            duration: 5000,
+            id: "like-not-found",
+            position: "top-center",
+          });
+          break;
+        }
+
+        case "COMMENT_NOT_FOUND": {
+          toast.error(
+            "This comment could not be found. It may have already been deleted.",
+            {
+              duration: 5000,
+              id: "comment-not-found",
+              position: "top-center",
+            },
+          );
+          break;
+        }
+
+        case "AUTH_TOKEN_REQUIRED": {
+          toast.error("Please log in to like this comment.", {
+            duration: 5000,
+            id: "comment-auth-required",
+            position: "top-center",
+          });
+          break;
+        }
+
+        default: {
+          toast.error("Something went wrong. Please try again.", {
+            duration: 5000,
+            id: "comment-unlike-error",
+            position: "top-center",
+          });
+          break;
+        }
+      }
+    },
+  });
+
   return (
     <div>
       <div className="bg-[#6EACDA]/5 grid grid-cols-[52px_1fr] p-3 gap-4 text-white mb-2">
@@ -151,10 +258,21 @@ export default function CommentItem({
           <p style={{ fontSize: "1.1rem" }}>{comment.content}</p>
           <div className="mt-3 flex flex-row flex-nowrap gap-4 items-center">
             <button
-              onClick={() => likeCommentMutation.mutate()}
+              onClick={() => {
+                if (currentUserLiked) {
+                  unlikeCommentMutation.mutate();
+                } else {
+                  likeCommentMutation.mutate();
+                }
+              }}
               className="cursor-pointer flex flex-row flex-nowrap gap-2 items-center"
             >
-              <ThumbsUp size={20} /> {comment.likes}
+              {currentUserLiked ? (
+                <ThumbsUp fill="white" size={20} />
+              ) : (
+                <ThumbsUp size={20} />
+              )}
+              {commentLikes?.likesCount || 0}
             </button>
             <button className="cursor-pointer">Reply</button>
 
