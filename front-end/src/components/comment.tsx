@@ -43,6 +43,7 @@ export default function CommentItem({
   const [currentUserLiked, setCurrentUserLiked] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editCommentContent, setEditCommentContent] = useState("");
+  const [showReplyBox, setShowReplyBox] = useState(false);
 
   const {
     // isLoading,
@@ -369,7 +370,12 @@ export default function CommentItem({
                 {commentLikes?.likesCount || 0}
               </button>
               {/* Reply Button */}
-              <button className="cursor-pointer">Reply</button>
+              <button
+                onClick={() => setShowReplyBox(true)}
+                className="cursor-pointer"
+              >
+                Reply
+              </button>
 
               {/* Edit Button */}
               {comment.user.id === user?.id ? (
@@ -424,6 +430,26 @@ export default function CommentItem({
             {comment.replies.map((reply) => (
               <CommentItem trackId={trackId} key={reply.id} comment={reply} />
             ))}
+          </div>
+        )}
+
+        {showReplyBox && (
+          <div className="md:ml-10 bg-[#6EACDA]/5 grid grid-cols-1 md:grid-cols-[2fr_1fr] p-3 gap-7 md:gap-4 text-white mb-2">
+            <textarea
+              placeholder="Write a reply..."
+              className="h-30 md:h-full w-full focus:outline-none text-white border border-white/50 p-2"
+            />
+            <div className="flex flex-row flex-nowrap gap-2 items-center">
+              <button
+                onClick={() => setShowReplyBox(false)}
+                className="bg-blue-700 p-2 w-full cursor-pointer transition-all ease-in rounded hover:bg-blue-800 h-12.5 disabled:cursor-not-allowed"
+              >
+                Cancel
+              </button>
+              <button className="bg-green-700 p-2 w-full cursor-pointer transition-all ease-in rounded hover:bg-green-800 h-12.5 disabled:cursor-not-allowed">
+                Reply
+              </button>
+            </div>
           </div>
         )}
       </div>
