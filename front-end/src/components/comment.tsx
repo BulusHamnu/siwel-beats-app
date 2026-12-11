@@ -44,6 +44,7 @@ export default function CommentItem({
   const [isEditing, setIsEditing] = useState(false);
   const [editCommentContent, setEditCommentContent] = useState("");
   const [showReplyBox, setShowReplyBox] = useState(false);
+  const [replyContent, setReplyContent] = useState("");
 
   const {
     // isLoading,
@@ -280,7 +281,7 @@ export default function CommentItem({
         }
 
         case "AUTH_TOKEN_REQUIRED": {
-          toast.error("Please log in to like this comment.", {
+          toast.error("Please log in to perform this action.", {
             duration: 5000,
             id: "comment-auth-required",
             position: "top-center",
@@ -292,6 +293,75 @@ export default function CommentItem({
           toast.error("Something went wrong. Please try again.", {
             duration: 5000,
             id: "comment-unlike-error",
+            position: "top-center",
+          });
+          break;
+        }
+      }
+    },
+  });
+
+  const replyToCommentMutation = useMutation({
+    mutationFn: async (body) => {
+      const res = await callApi<null>({
+        endpoint: `/tracks/${trackId}/comments`,
+        method: "post",
+        body,
+      });
+
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Your reply has been posted.", {
+        duration: 5000,
+        id: "reply-posted",
+        position: "top-center",
+      });
+
+      setShowReplyBox(false);
+
+      queryClient.invalidateQueries({
+        queryKey: ["track", trackId, "comments"],
+      });
+    },
+    onError: (error: any) => {
+      const errCode: string = error?.response?.data.error.code;
+
+      switch (errCode) {
+        case "VALIDATION_ERROR": {
+          toast.error("Please write a reply before posting.", {
+            duration: 5000,
+            id: "reply-validation-error",
+            position: "top-center",
+          });
+          break;
+        }
+
+        case "PARENT_COMMENT_NOT_FOUND": {
+          toast.error(
+            "The comment you're replying to could not be found. It may have been deleted.",
+            {
+              duration: 5000,
+              id: "parent-comment-not-found",
+              position: "top-center",
+            },
+          );
+          break;
+        }
+
+        case "AUTH_TOKEN_REQUIRED": {
+          toast.error("Please log in first to reply to this comment.", {
+            duration: 5000,
+            id: "reply-auth-required",
+            position: "top-center",
+          });
+          break;
+        }
+
+        default: {
+          toast.error("Something went wrong. Please try again.", {
+            duration: 5000,
+            id: "comment-reply-error",
             position: "top-center",
           });
           break;
@@ -436,6 +506,8 @@ export default function CommentItem({
         {showReplyBox && (
           <div className="md:ml-10 bg-[#6EACDA]/5 grid grid-cols-1 md:grid-cols-[2fr_1fr] p-3 gap-7 md:gap-4 text-white mb-2">
             <textarea
+              onChange={(e) => setReplyContent(e.target.value)}
+              value={replyContent}
               placeholder="Write a reply..."
               className="h-30 md:h-full w-full focus:outline-none text-white border border-white/50 p-2"
             />
@@ -446,8 +518,28 @@ export default function CommentItem({
               >
                 Cancel
               </button>
-              <button className="bg-green-700 p-2 w-full cursor-pointer transition-all ease-in rounded hover:bg-green-800 h-12.5 disabled:cursor-not-allowed">
-                Reply
+              <button
+                disabled={replyToCommentMutation.isPending}
+                onClick={() => {
+                  if (!replyContent) {
+                    toast.error("Please write a reply before posting.", {
+                      duration: 5000,
+                      id: "reply-validation-error",
+                      position: "top-center",
+                    });
+                    return;
+                  }
+
+                  const body: any = {
+                    parentId: comment.id,
+                    content: replyContent,
+                  };
+
+                  replyToCommentMutation.mutate(body);
+                }}
+                className="bg-green-700 p-2 w-full cursor-pointer transition-all ease-in rounded hover:bg-green-800 h-12.5 disabled:cursor-not-allowed"
+              >
+                {replyToCommentMutation.isPending ? "Posting" : "Reply"}
               </button>
             </div>
           </div>
