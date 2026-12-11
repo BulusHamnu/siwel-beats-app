@@ -5,6 +5,14 @@ import callApi from "../lib/callApi";
 import toast from "react-hot-toast";
 import useAuth from "../hooks/useAuth";
 
+export interface SingleComment {
+  id: string;
+  likes: number;
+  content: string;
+  parentId: string | null;
+  createdAt: string;
+}
+
 export interface Comment {
   id: string;
   likes: number | string;
@@ -81,15 +89,15 @@ export default function CommentItem({
 
   const updateCommentMutation = useMutation({
     mutationFn: async (body) => {
-      const res = await callApi<null>({
+      const res = await callApi<Comment>({
         endpoint: `/tracks/${trackId}/comments/${comment.id}`,
         method: "patch",
         body,
       });
 
-      return res.data;
+      return res.data!;
     },
-    onSuccess: () => {
+    onSuccess: (updatedComment: Comment) => {
       setIsEditing(false);
 
       toast.success("Your comment has been updated.", {
@@ -98,9 +106,13 @@ export default function CommentItem({
         position: "top-center",
       });
 
-      queryClient.invalidateQueries({
-        queryKey: ["track", trackId, "comments"],
-      });
+      queryClient.setQueryData<Comment[]>(
+        ["track", trackId, "comments"],
+        (oldComments) =>
+          oldComments?.map((comment) =>
+            comment.id === updatedComment.id ? updatedComment : comment,
+          ),
+      );
     },
     onError: (error: any) => {
       const errCode: string = error?.response?.data.error.code;
@@ -146,9 +158,11 @@ export default function CommentItem({
         position: "top-center",
       });
 
-      queryClient.invalidateQueries({
-        queryKey: ["track", trackId, "comments"],
-      });
+      queryClient.setQueryData<Comment[]>(
+        ["track", trackId, "comments"],
+        (oldComments) =>
+          oldComments?.filter((oldComment) => oldComment.id !== comment.id),
+      );
     },
     onError: (error: any) => {
       const errCode: string = error?.response?.data.error.code;
