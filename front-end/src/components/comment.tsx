@@ -53,6 +53,24 @@ function updateComment(
   );
 }
 
+function addReply(
+  comments: Comment[],
+  parentId: string,
+  reply: Comment,
+): Comment[] {
+  return comments.map((comment) =>
+    comment.id === parentId
+      ? {
+          ...comment,
+          replies: [...comment.replies, reply],
+        }
+      : {
+          ...comment,
+          replies: addReply(comment.replies, parentId, reply),
+        },
+  );
+}
+
 export default function CommentItem({
   comment,
   trackId,
@@ -352,25 +370,17 @@ export default function CommentItem({
       queryClient.setQueryData<Comment[]>(
         ["track", trackId, "comments"],
         (oldComments) =>
-          oldComments?.map((OldComment) =>
-            OldComment.id === reply.parentId
-              ? {
-                  ...comment,
-                  replies: [
-                    ...comment.replies,
-                    {
-                      ...reply,
-                      replies: [],
-                      user: {
-                        id: user.id,
-                        username: user.username,
-                        avatar: user.avatar,
-                      },
-                    },
-                  ],
-                }
-              : comment,
-          ),
+          oldComments
+            ? addReply(oldComments, reply.parentId!, {
+                ...reply,
+                replies: [],
+                user: {
+                  id: user.id,
+                  username: user.username,
+                  avatar: user.avatar,
+                },
+              })
+            : oldComments,
       );
     },
     onError: (error: any) => {
