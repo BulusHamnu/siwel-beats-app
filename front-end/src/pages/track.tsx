@@ -108,15 +108,15 @@ export default function TrackDetails() {
   /* Post Comment Mutation */
   const postCommentMutation = useMutation({
     mutationFn: async (data) => {
-      const res = await callApi<null>({
+      const res = await callApi<Comment>({
         endpoint: `/tracks/${slug}/comments`,
         method: "post",
         body: data,
       });
 
-      return res.data;
+      return res.data!;
     },
-    onSuccess: () => {
+    onSuccess: (newComment) => {
       setCommentContent("");
 
       toast.success("Comment posted successfully!", {
@@ -125,7 +125,17 @@ export default function TrackDetails() {
         position: "top-center",
       });
 
-      queryClient.invalidateQueries({ queryKey: ["track", slug, "comments"] });
+      queryClient.setQueryData<Comment[]>(
+        ["track", slug, "comments"],
+        (oldComments) => [
+          ...(oldComments ?? []),
+          {
+            ...newComment,
+            replies: [],
+            user: { id: user.id, username: user.username, avatar: user.avatar },
+          },
+        ],
+      );
     },
     onError: (error: any) => {
       const errCode: string = error?.response?.data.error.code;

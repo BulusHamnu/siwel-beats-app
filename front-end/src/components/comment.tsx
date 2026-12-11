@@ -5,14 +5,6 @@ import callApi from "../lib/callApi";
 import toast from "react-hot-toast";
 import useAuth from "../hooks/useAuth";
 
-export interface SingleComment {
-  id: string;
-  likes: number;
-  content: string;
-  parentId: string | null;
-  createdAt: string;
-}
-
 export interface Comment {
   id: string;
   likes: number | string;
@@ -36,6 +28,29 @@ export interface CommentLikes {
       avatar: string;
     },
   ];
+}
+
+function removeComment(comments: Comment[], commentId: string): Comment[] {
+  return comments
+    .filter((comment) => comment.id !== commentId)
+    .map((comment) => ({
+      ...comment,
+      replies: removeComment(comment.replies, commentId),
+    }));
+}
+
+function updateComment(
+  comments: Comment[],
+  updatedComment: Comment,
+): Comment[] {
+  return comments.map((comment) =>
+    comment.id === updatedComment.id
+      ? updatedComment
+      : {
+          ...comment,
+          replies: updateComment(comment.replies, updatedComment),
+        },
+  );
 }
 
 export default function CommentItem({
@@ -109,9 +124,9 @@ export default function CommentItem({
       queryClient.setQueryData<Comment[]>(
         ["track", trackId, "comments"],
         (oldComments) =>
-          oldComments?.map((comment) =>
-            comment.id === updatedComment.id ? updatedComment : comment,
-          ),
+          oldComments
+            ? updateComment(oldComments, updatedComment)
+            : oldComments,
       );
     },
     onError: (error: any) => {
@@ -161,7 +176,7 @@ export default function CommentItem({
       queryClient.setQueryData<Comment[]>(
         ["track", trackId, "comments"],
         (oldComments) =>
-          oldComments?.filter((oldComment) => oldComment.id !== comment.id),
+          oldComments ? removeComment(oldComments, comment.id) : oldComments,
       );
     },
     onError: (error: any) => {
@@ -317,15 +332,15 @@ export default function CommentItem({
 
   const replyToCommentMutation = useMutation({
     mutationFn: async (body) => {
-      const res = await callApi<null>({
+      const res = await callApi<Comment>({
         endpoint: `/tracks/${trackId}/comments`,
         method: "post",
         body,
       });
 
-      return res.data;
+      return res.data!;
     },
-    onSuccess: () => {
+    onSuccess: (reply: Comment) => {
       toast.success("Your reply has been posted.", {
         duration: 5000,
         id: "reply-posted",
@@ -334,9 +349,29 @@ export default function CommentItem({
 
       setShowReplyBox(false);
 
-      queryClient.invalidateQueries({
-        queryKey: ["track", trackId, "comments"],
-      });
+      queryClient.setQueryData<Comment[]>(
+        ["track", trackId, "comments"],
+        (oldComments) =>
+          oldComments?.map((OldComment) =>
+            OldComment.id === reply.parentId
+              ? {
+                  ...comment,
+                  replies: [
+                    ...comment.replies,
+                    {
+                      ...reply,
+                      replies: [],
+                      user: {
+                        id: user.id,
+                        username: user.username,
+                        avatar: user.avatar,
+                      },
+                    },
+                  ],
+                }
+              : comment,
+          ),
+      );
     },
     onError: (error: any) => {
       const errCode: string = error?.response?.data.error.code;
