@@ -127,10 +127,15 @@ export default function AuthContextProvider({ children }) {
       accessToken: string;
     }>("post", "/auth/login", body);
 
-    setData(data?.user);
-    setIsAutheticated(true);
-
     localStorage.setItem("accessToken", data?.accessToken || "");
+
+    const role = data?.user.role;
+    const domain = role === "admin" ? "admin" : "users";
+
+    const profile = await executeApiCall<UserProfile>("get", `/${domain}/me`);
+    setData(profile);
+
+    setIsAutheticated(true);
   };
 
   const logout = async () => {
