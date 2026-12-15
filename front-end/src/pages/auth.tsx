@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { User2, Mail, LockKeyhole, Eye, EyeOff } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
-import { NavLink, useParams } from "react-router-dom";
+import { NavLink, useLocation, useParams } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
@@ -349,6 +349,7 @@ function LoginPanel() {
   const { login, isLoading, errCode, status, action } = useAuth();
   const formRef = useRef<HTMLFormElement | null>(null);
   const navigate = useNavigate();
+  const location = useLocation();
 
   async function handleLoginSubmision(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -397,7 +398,11 @@ function LoginPanel() {
       });
 
       formRef.current?.reset();
-      navigate("/");
+
+      const from = location.state?.from
+        ? location.state.from.pathname + location.state.from.search
+        : "/";
+      navigate(from);
       //
     } else if (status === "failed" && action === "login") {
       switch (errCode) {
@@ -438,7 +443,7 @@ function LoginPanel() {
         }
       }
     }
-  }, [errCode, status, action, navigate]);
+  }, [errCode, status, action, navigate, location]);
 
   return (
     <motion.div

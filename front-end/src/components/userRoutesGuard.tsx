@@ -1,10 +1,11 @@
 import useAuth from "../hooks/useAuth";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import Header from "./header";
 import Footer from "./footer";
 import { RotateLoader } from "react-spinners";
 
 export default function UserRoutesGuard() {
+  const location = useLocation();
   const { isAutheticated, isLoading, data: user } = useAuth();
 
   if (isLoading) {
@@ -26,6 +27,8 @@ export default function UserRoutesGuard() {
       </>
     );
   } else {
-    return <Navigate to="/auth?action=login" replace />;
+    return (
+      <Navigate to="/auth?action=login" state={{ from: location }} replace />
+    );
   }
 }
