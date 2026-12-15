@@ -192,8 +192,8 @@ export default function Profile() {
 
       <section className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-3 mt-8">
         {/* Profile Info */}
-        <div className="bg-[#09192C] p-5 md:p-15 ">
-          <div className="flex flex-row flex-nowrap items-center justify-between max-md:p-4">
+        <div className="bg-[#09192C] p-5 md:p-15">
+          <div className="flex flex-row flex-nowrap items-center justify-between max-md:p-4 max-w-112.5 mx-auto">
             <div className="size-17 md:size-22 rounded-full max-w-full overflow-hidden border border-white">
               <img
                 className="object-cover w-full h-full"
@@ -201,7 +201,7 @@ export default function Profile() {
                 alt={`${user.username} pfp.`}
               />
             </div>
-            <button className="button-primary">Edit Profile</button>
+            <button className="button-primary w-37">Edit Profile</button>
           </div>
 
           {/* Details */}
@@ -229,12 +229,12 @@ export default function Profile() {
                 {user.isVerified ? "Verified" : "Unverify"}
               </span>
             </ProfileDetailsRow>
-            <ProfileDetailsRow>
+            {/* <ProfileDetailsRow>
               <span>
                 <b>Password</b>
               </span>
               <button className="bg-[#574444] p-2 cursor-pointer">Reset</button>
-            </ProfileDetailsRow>
+            </ProfileDetailsRow> */}
             <ProfileDetailsRow>
               <span>
                 <b>Gender</b>
@@ -257,27 +257,34 @@ export default function Profile() {
                   <span>
                     <b>Likes & Comments</b>
                   </span>
-                  <input
-                    className="size-4 cursor-pointer"
-                    type="checkbox"
-                    name="commentAndLikes"
-                    id="commentAndLikes"
-                    checked={
+                  <span
+                    className={
                       user.notification.emailNotification.commentAndLikes
+                        ? "text-green-400"
+                        : "text-gray-400"
                     }
-                  />
+                  >
+                    {user.notification.emailNotification.commentAndLikes
+                      ? "Enabled"
+                      : "Disabled"}
+                  </span>
                 </div>
                 <div className="mt-3 flex flex-row flex-nowrap justify-between items-center">
                   <span>
                     <b>Orders</b>
                   </span>
-                  <input
-                    className="size-4 cursor-pointer"
-                    type="checkbox"
-                    name="orders"
-                    id="orders"
-                    checked={user.notification.emailNotification.orders}
-                  />
+
+                  <span
+                    className={
+                      user.notification.emailNotification.orders
+                        ? "text-green-400"
+                        : "text-gray-400"
+                    }
+                  >
+                    {user.notification.emailNotification.orders
+                      ? "Enabled"
+                      : "Disabled"}
+                  </span>
                 </div>
               </div>
             </div>
