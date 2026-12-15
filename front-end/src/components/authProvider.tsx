@@ -19,7 +19,7 @@ interface UserSnapshot {
   isActive: boolean;
 }
 
-interface UserProfile extends UserSnapshot {
+export interface UserProfile extends UserSnapshot {
   username: string;
   email: string;
   avatar: string;

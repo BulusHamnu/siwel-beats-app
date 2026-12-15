@@ -15,6 +15,7 @@ import ScrollToTop from "./components/scrollToTop";
 import OauthCallback from "./pages/callback";
 import Tracks from "./pages/tracks";
 import TrackDetails from "./pages/track";
+import Profile from "./pages/profile";
 
 const queryClient = new QueryClient();
 
@@ -52,7 +53,9 @@ function App() {
                   <Route path="/cart" element={<Cart />} />
 
                   {/* User Routes */}
-                  <Route element={<UserRoutesGuard />}></Route>
+                  <Route element={<UserRoutesGuard />}>
+                    <Route path="/profile" element={<Profile />} />
+                  </Route>
 
                   {/* Not found page */}
                   <Route path="*" element={<NotFound />} />
