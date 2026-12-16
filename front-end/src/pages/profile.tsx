@@ -5,6 +5,8 @@ import callApi from "../lib/callApi";
 import { formatFullDate } from "../utils/function";
 import toast from "react-hot-toast";
 import { useState } from "react";
+import axios from "axios";
+import env from "../config/env";
 
 interface Session {
   _id: string;
@@ -319,6 +321,7 @@ function ProfileInfoEdit({
   setIsEditing: (value: boolean) => void;
 }) {
   const { updateUserProfile } = useAuth();
+
   const [username, setUsername] = useState(user.username);
   const [firstName, setFirstName] = useState(user.firstName);
   const [lastName, setlastName] = useState(user.lastName);
@@ -442,6 +445,127 @@ function ProfileInfoEdit({
     updateProfileMutation.mutate(data);
   }
 
+  const updateAvatarMutation = useMutation({
+    mutationFn: async (formData: FormData) => {
+      const { data } = await axios.patch(
+        `${env.BACKEND_URL}/api/v1/users/me/avatar`,
+        formData,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+          },
+        },
+      );
+      return data!;
+    },
+    onSuccess: (res: any) => {
+      toast.success("Profile picture updated successfully!", {
+        duration: 5000,
+        id: "avatar-updated",
+        position: "top-center",
+      });
+
+      setPreview(res?.data.url);
+    },
+    onError: (error: any) => {
+      const errCode: string = error?.response?.data.error.code;
+
+      switch (errCode) {
+        case "IMAGE_REQUIRED": {
+          toast.error("An image is required to update your avatar.", {
+            duration: 5000,
+            id: "image-required",
+            position: "top-center",
+          });
+          break;
+        }
+
+        case "IMAGE_SIZE_INVALID": {
+          toast.error("Image size must not exceed 5 MB.", {
+            duration: 5000,
+            id: "avatar-size-invalid",
+            position: "top-center",
+          });
+          break;
+        }
+
+        case "RATE_LIMIT_EXCEEDED": {
+          toast.error("Too many attempts. Please try again in a few minutes.", {
+            duration: 5000,
+            id: "too-many-request",
+            position: "top-center",
+          });
+          break;
+        }
+
+        default: {
+          toast.error("Something went wrong. Please try again.", {
+            duration: 5000,
+            id: "avatar-upload-error",
+            position: "top-center",
+          });
+        }
+      }
+    },
+  });
+
+  const removeAvatarMutation = useMutation({
+    mutationFn: async () => {
+      const res = await callApi<null>({
+        endpoint: `/users/me/avatar`,
+        method: "delete",
+      });
+
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Profile picture removed!", {
+        duration: 5000,
+        id: "avatar-removed",
+        position: "top-center",
+      });
+
+      setPreview("/dp.jpeg");
+    },
+    onError: (error: any) => {
+      const errCode: string = error?.response?.data.error.code;
+
+      switch (errCode) {
+        case "RATE_LIMIT_EXCEEDED": {
+          toast.error("Too many attempts. Please try again in a few minutes.", {
+            duration: 5000,
+            id: "too-many-request",
+            position: "top-center",
+          });
+          break;
+        }
+
+        default: {
+          toast.error("Something went wrong. Please try again.", {
+            duration: 5000,
+            id: "avatar-upload-error",
+            position: "top-center",
+          });
+        }
+      }
+    },
+  });
+
+  function updateUserAvatar() {
+    const formData = new FormData();
+
+    if (avatar) {
+      formData.append("avatar", avatar);
+      updateAvatarMutation.mutate(formData);
+    } else {
+      toast.error("Please select an image to upload.", {
+        duration: 5000,
+        id: "image-required",
+        position: "top-center",
+      });
+    }
+  }
+
   return (
     <div className="bg-[#09192C] p-5 md:p-15 relative">
       <div
@@ -450,20 +574,26 @@ function ProfileInfoEdit({
       >
         <button
           onClick={() => setIsEditing(false)}
-          className="w-fit py-1.5 px-4 bg-red-600  text-sm cursor-pointer"
+          className="rounded-md w-fit py-1.5 px-4 bg-red-600 text-xs md:text-sm cursor-pointer"
         >
           Cancel
         </button>
         <button
           disabled={updateProfileMutation.isPending}
           onClick={updateProfile}
-          className="w-fit py-1.5 px-4 bg-green-600  text-sm cursor-pointer disabled:cursor-not-allowed"
+          className="rounded-md w-fit py-1.5 px-4 bg-green-600 text-xs md:text-sm cursor-pointer disabled:cursor-not-allowed"
         >
           Update
         </button>
       </div>
-      <div className="flex flex-row flex-nowrap items-center gap-5 mt-5 max-md:p-4 max-w-112.5 mx-auto">
-        <label className="size-17 md:size-22 rounded-full max-w-full overflow-hidden border border-white cursor-pointer block">
+      <div className="flex flex-row flex-nowrap items-center gap-5 mt-10 md:mt-5 max-md:p-4 max-w-112.5 mx-auto">
+        <label className="relative size-17 rounded-full shadow-md md:size-22 max-w-full overflow-hidden border border-white cursor-pointer block">
+          {!preview && !user.avatar && (
+            <span className="absolute inset-0 flex items-center justify-center text-black font-bold">
+              Pick
+            </span>
+          )}
+
           <img
             className="object-cover w-full h-full"
             src={preview || user.avatar || "/dp.jpeg"}
@@ -490,10 +620,18 @@ function ProfileInfoEdit({
           id="avatar-action-btns"
           className="flex flex-row items-center gap-3"
         >
-          <button className="py-1.5 px-4 bg-red-600 w-fit text-sm cursor-pointer">
+          <button
+            disabled={removeAvatarMutation.isPending}
+            onClick={() => removeAvatarMutation.mutate()}
+            className="py-1.5 px-4 bg-red-600 w-fit text-sm cursor-pointer disabled:cursor-not-allowed"
+          >
             Remove
           </button>
-          <button className="py-1.5 px-4 bg-green-600 w-fit text-sm cursor-pointer">
+          <button
+            disabled={updateAvatarMutation.isPending}
+            onClick={updateUserAvatar}
+            className="py-1.5 px-4 bg-green-600 w-fit text-sm cursor-pointer disabled:cursor-not-allowed"
+          >
             Upload
           </button>
         </div>
