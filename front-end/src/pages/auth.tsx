@@ -402,7 +402,7 @@ function LoginPanel() {
       const from = location.state?.from
         ? location.state.from.pathname + location.state.from.search
         : "/";
-      navigate(from);
+      navigate(from, { replace: true });
       //
     } else if (status === "failed" && action === "login") {
       switch (errCode) {

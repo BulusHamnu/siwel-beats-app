@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import callApi from "../lib/callApi";
 import { formatFullDate } from "../utils/function";
 import toast from "react-hot-toast";
+import { useState } from "react";
 
 interface Session {
   _id: string;
@@ -182,9 +183,336 @@ function ProfileDetailsRow({ children }) {
   );
 }
 
+function ProfileInfo({
+  user,
+  setIsEditing,
+}: {
+  user: UserProfile;
+  setIsEditing: (value: boolean) => void;
+}) {
+  return (
+    <div className="bg-[#09192C] p-5 md:p-15">
+      <div className="flex flex-row flex-nowrap items-center justify-between max-md:p-4 max-w-112.5 mx-auto">
+        <div className="size-17 md:size-22 rounded-full max-w-full overflow-hidden border border-white">
+          <img
+            className="object-cover w-full h-full"
+            src={user.avatar || "/dp.jpeg"}
+            alt={`${user.username} pfp.`}
+          />
+        </div>
+        <button
+          onClick={() => setIsEditing(true)}
+          className="bg-[#4278B9] p-2.5 w-37 cursor-pointer"
+        >
+          Edit Profile
+        </button>
+      </div>
+
+      {/* Details */}
+      <div className="column text-white mt-6 md:mt-10 px-5 max-w-112.5 mx-auto">
+        <ProfileDetailsRow>
+          <span>
+            <b>UserName</b>
+          </span>
+          <span>{user.username}</span>
+        </ProfileDetailsRow>
+        <ProfileDetailsRow>
+          <span>
+            <b>FullName</b>
+          </span>
+          <span>{user.firstName + " " + user.lastName}</span>
+        </ProfileDetailsRow>
+        <ProfileDetailsRow>
+          <span>
+            <b>Email</b>
+          </span>
+          <span>{user.email}</span>
+          <span
+            className={`${user.isVerified ? "text-green-500" : "text-red-500"}`}
+          >
+            {user.isVerified ? "Verified" : "Unverify"}
+          </span>
+        </ProfileDetailsRow>
+        {/* <ProfileDetailsRow>
+        <span>
+          <b>Password</b>
+        </span>
+        <button className="bg-[#574444] p-2 cursor-pointer">Reset</button>
+      </ProfileDetailsRow> */}
+        <ProfileDetailsRow>
+          <span>
+            <b>Gender</b>
+          </span>
+          <span>{user.gender || "Prefer not to say"}</span>
+        </ProfileDetailsRow>
+        <div className="row flex flex-col flex-nowrap items-start gap-4 border-b border-white/20 py-5 md:px-5">
+          <span>
+            <b>Bio</b>
+          </span>
+          <span>{user.bio || "No bio yet."}</span>
+        </div>
+
+        {/* Notification Setting*/}
+        <div className="row flex flex-col flex-nowrap items-start gap-2 border-b border-white/20 py-5 md:px-5">
+          <h2 style={{ marginTop: "1.5rem" }}>Notification Setting</h2>
+          <div className="w-full">
+            <h3 className="text-left">Email Notification</h3>
+            <div className="mt-3 flex flex-row flex-nowrap justify-between items-center">
+              <span>
+                <b>Likes & Comments</b>
+              </span>
+              <span
+                className={
+                  user.notification.emailNotification.commentAndLikes
+                    ? "text-green-400"
+                    : "text-gray-400"
+                }
+              >
+                {user.notification.emailNotification.commentAndLikes
+                  ? "Enabled"
+                  : "Disabled"}
+              </span>
+            </div>
+            <div className="mt-3 flex flex-row flex-nowrap justify-between items-center">
+              <span>
+                <b>Orders</b>
+              </span>
+
+              <span
+                className={
+                  user.notification.emailNotification.orders
+                    ? "text-green-400"
+                    : "text-gray-400"
+                }
+              >
+                {user.notification.emailNotification.orders
+                  ? "Enabled"
+                  : "Disabled"}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProfileInfoEdit({
+  user,
+  setIsEditing,
+}: {
+  user: UserProfile;
+  setIsEditing: (value: boolean) => void;
+}) {
+  const [username, setUsername] = useState(user.username);
+  const [firstName, setFirstName] = useState(user.firstName);
+  const [lastName, setlastName] = useState(user.lastName);
+  const [gender, setGender] = useState(user.gender);
+  const [bio, setBio] = useState(user.bio);
+
+  const [commentAndLikesEnabled, setCommentAndLikesEnabled] = useState(
+    user.notification.emailNotification.commentAndLikes,
+  );
+  const [ordersEnabled, setOrdersEnabled] = useState(
+    user.notification.emailNotification.orders,
+  );
+
+  const [avatar, setAvatar] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+
+  return (
+    <div className="bg-[#09192C] p-5 md:p-15 relative">
+      <div
+        id="action-btns"
+        className="w-fit absolute top-5 right-5 flex flex-row items-center gap-3"
+      >
+        <button
+          onClick={() => setIsEditing(false)}
+          className="w-fit py-1.5 px-4 bg-red-600  text-sm cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button className="w-fit py-1.5 px-4 bg-green-600  text-sm cursor-pointer">
+          Update
+        </button>
+      </div>
+      <div className="flex flex-row flex-nowrap items-center gap-5 mt-5 max-md:p-4 max-w-112.5 mx-auto">
+        <label className="size-17 md:size-22 rounded-full max-w-full overflow-hidden border border-white cursor-pointer block">
+          <img
+            className="object-cover w-full h-full"
+            src={preview || user.avatar || "/dp.jpeg"}
+            alt={`${user.username} PFP.`}
+          />
+
+          <input
+            type="file"
+            name="avatar"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+
+              if (file) {
+                setAvatar(file);
+                setPreview(URL.createObjectURL(file));
+              }
+            }}
+          />
+        </label>
+
+        <div
+          id="avatar-action-btns"
+          className="flex flex-row items-center gap-3"
+        >
+          <button className="py-1.5 px-4 bg-red-600 w-fit text-sm cursor-pointer">
+            Remove
+          </button>
+          <button className="py-1.5 px-4 bg-green-600 w-fit text-sm cursor-pointer">
+            Upload
+          </button>
+        </div>
+      </div>
+
+      {/* Details */}
+      <div className="column text-white mt-6 md:mt-10 px-5 max-w-112.5 mx-auto">
+        <ProfileDetailsRow>
+          <span>
+            <b>UserName</b>
+          </span>
+          <input
+            placeholder="Your username.."
+            required
+            onChange={(e) => setUsername(e.target.value)}
+            className="bg-white text-black p-2"
+            type="text"
+            value={username}
+            id="username"
+            name="username"
+          />
+        </ProfileDetailsRow>
+        <ProfileDetailsRow>
+          <span>
+            <b>FirstName</b>
+          </span>
+          <input
+            placeholder="Your firstname.."
+            onChange={(e) => setFirstName(e.target.value)}
+            className="bg-white text-black p-2"
+            type="text"
+            value={firstName}
+            id="firstName"
+            name="firstName"
+          />
+        </ProfileDetailsRow>
+        <ProfileDetailsRow>
+          <span>
+            <b>LastName</b>
+          </span>
+          <input
+            placeholder="Your lastname"
+            onChange={(e) => setlastName(e.target.value)}
+            className="bg-white text-black p-2"
+            type="text"
+            value={lastName}
+            id="lastName"
+            name="lastName"
+          />
+        </ProfileDetailsRow>
+        <ProfileDetailsRow>
+          <span>
+            <b>Gender</b>
+          </span>
+
+          <select
+            id="gender"
+            name="gender"
+            value={gender}
+            className="border border-white p-2 cursor-pointer bg-white text-black"
+            onChange={(e) => setGender(e.target.value)}
+          >
+            <option value="not-specified">Not-specified</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </ProfileDetailsRow>
+        <div className="row flex flex-col flex-nowrap items-start gap-4 border-b border-white/20 py-5 md:px-5">
+          <span>
+            <b>Bio</b>
+          </span>
+
+          <textarea
+            placeholder="Tell them about u :)"
+            onChange={(e) => setBio(e.target.value)}
+            value={bio}
+            name="bio"
+            id="bio"
+            className="bg-white text-black p-2 w-full"
+          ></textarea>
+        </div>
+
+        {/* Notification Setting*/}
+        <div className="row flex flex-col flex-nowrap items-start gap-2 border-b border-white/20 py-5 md:px-5">
+          <h2 style={{ marginTop: "1.5rem" }}>Notification Setting</h2>
+          <div className="w-full">
+            <h3 className="text-left">Email Notification</h3>
+            <div className="mt-3 flex flex-row flex-nowrap justify-between items-center">
+              <span>
+                <b>Likes & Comments</b>
+              </span>
+
+              <div className="flex flex-row flex-nowrap gap-4 items-center">
+                <span
+                  className={
+                    commentAndLikesEnabled ? "text-green-400" : "text-gray-400"
+                  }
+                >
+                  {commentAndLikesEnabled ? "Enabled" : "Disabled"}
+                </span>
+
+                <input
+                  checked={commentAndLikesEnabled}
+                  className="size-5 cursor-pointer"
+                  type="checkbox"
+                  name="commentAndLikes"
+                  id="commentAndLikes"
+                  onChange={(e) => setCommentAndLikesEnabled(e.target.checked)}
+                />
+              </div>
+            </div>
+            <div className="mt-3 flex flex-row flex-nowrap justify-between items-center">
+              <span>
+                <b>Orders</b>
+              </span>
+
+              <div className="flex flex-row flex-nowrap gap-4 items-center">
+                <span
+                  className={ordersEnabled ? "text-green-400" : "text-gray-400"}
+                >
+                  {ordersEnabled ? "Enabled" : "Disabled"}
+                </span>
+
+                <input
+                  checked={ordersEnabled}
+                  className="size-5 cursor-pointer"
+                  type="checkbox"
+                  name="orders"
+                  id="orders"
+                  onChange={(e) => setOrdersEnabled(e.target.checked)}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Profile() {
   const { data } = useAuth();
   const user = data as UserProfile;
+
+  const [isEditing, setIsEditing] = useState(false);
 
   return (
     <main className="mx-4 md:mx-10 mb-5 text-white">
@@ -192,104 +520,11 @@ export default function Profile() {
 
       <section className="grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-3 mt-8">
         {/* Profile Info */}
-        <div className="bg-[#09192C] p-5 md:p-15">
-          <div className="flex flex-row flex-nowrap items-center justify-between max-md:p-4 max-w-112.5 mx-auto">
-            <div className="size-17 md:size-22 rounded-full max-w-full overflow-hidden border border-white">
-              <img
-                className="object-cover w-full h-full"
-                src={user.avatar || "/dp.jpeg"}
-                alt={`${user.username} pfp.`}
-              />
-            </div>
-            <button className="button-primary w-37">Edit Profile</button>
-          </div>
-
-          {/* Details */}
-          <div className="column text-white mt-6 md:mt-10 px-5 max-w-112.5 mx-auto">
-            <ProfileDetailsRow>
-              <span>
-                <b>UserName</b>
-              </span>
-              <span>{user.username}</span>
-            </ProfileDetailsRow>
-            <ProfileDetailsRow>
-              <span>
-                <b>FullName</b>
-              </span>
-              <span>{user.firstName + " " + user.lastName}</span>
-            </ProfileDetailsRow>
-            <ProfileDetailsRow>
-              <span>
-                <b>Email</b>
-              </span>
-              <span>{user.email}</span>
-              <span
-                className={`${user.isVerified ? "text-green-500" : "text-red-500"}`}
-              >
-                {user.isVerified ? "Verified" : "Unverify"}
-              </span>
-            </ProfileDetailsRow>
-            {/* <ProfileDetailsRow>
-              <span>
-                <b>Password</b>
-              </span>
-              <button className="bg-[#574444] p-2 cursor-pointer">Reset</button>
-            </ProfileDetailsRow> */}
-            <ProfileDetailsRow>
-              <span>
-                <b>Gender</b>
-              </span>
-              <span>{user.gender || "Prefer not to say"}</span>
-            </ProfileDetailsRow>
-            <div className="row flex flex-col flex-nowrap items-start gap-4 border-b border-white/20 py-5 md:px-5">
-              <span>
-                <b>Bio</b>
-              </span>
-              <span>{user.bio || "No bio yet."}</span>
-            </div>
-
-            {/* Notification Setting*/}
-            <div className="row flex flex-col flex-nowrap items-start gap-2 border-b border-white/20 py-5 md:px-5">
-              <h2 style={{ marginTop: "1.5rem" }}>Notification Setting</h2>
-              <div className="w-full">
-                <h3 className="text-left">Email Notification</h3>
-                <div className="mt-3 flex flex-row flex-nowrap justify-between items-center">
-                  <span>
-                    <b>Likes & Comments</b>
-                  </span>
-                  <span
-                    className={
-                      user.notification.emailNotification.commentAndLikes
-                        ? "text-green-400"
-                        : "text-gray-400"
-                    }
-                  >
-                    {user.notification.emailNotification.commentAndLikes
-                      ? "Enabled"
-                      : "Disabled"}
-                  </span>
-                </div>
-                <div className="mt-3 flex flex-row flex-nowrap justify-between items-center">
-                  <span>
-                    <b>Orders</b>
-                  </span>
-
-                  <span
-                    className={
-                      user.notification.emailNotification.orders
-                        ? "text-green-400"
-                        : "text-gray-400"
-                    }
-                  >
-                    {user.notification.emailNotification.orders
-                      ? "Enabled"
-                      : "Disabled"}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        {isEditing ? (
+          <ProfileInfoEdit setIsEditing={setIsEditing} user={user} />
+        ) : (
+          <ProfileInfo user={user} setIsEditing={setIsEditing} />
+        )}
         {/* Sessions */}
         <SessionSection />
       </section>
