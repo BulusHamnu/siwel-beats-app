@@ -13,7 +13,7 @@ export const userUpdateBodySchema = Joi.object({
     "string.min": "lastName can not be less than 3 letters.",
   }),
   gender: Joi.string().optional().valid("male", "female"),
-  bio: Joi.string().optional().max(255).messages({
+  bio: Joi.string().empty("").optional().max(255).messages({
     "string.max": "Bio is too long.",
   }),
   notification: Joi.object({
