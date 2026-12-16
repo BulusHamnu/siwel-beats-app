@@ -318,6 +318,7 @@ function ProfileInfoEdit({
   user: UserProfile;
   setIsEditing: (value: boolean) => void;
 }) {
+  const { updateUserProfile } = useAuth();
   const [username, setUsername] = useState(user.username);
   const [firstName, setFirstName] = useState(user.firstName);
   const [lastName, setlastName] = useState(user.lastName);
@@ -336,22 +337,23 @@ function ProfileInfoEdit({
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: ProfileUpdates) => {
-      const res = await callApi<null>({
+      const res = await callApi<UserProfile>({
         endpoint: `/users/me`,
         method: "patch",
         body: data,
       });
 
-      return res.data;
+      return res.data!;
     },
-    onSuccess: () => {
+    onSuccess: (data: UserProfile) => {
       toast.success("Profile updated successfully!", {
         duration: 3000,
         id: "profile-updated",
         position: "top-center",
       });
 
-      // Add invalidation later
+      updateUserProfile(data);
+      setIsEditing(false);
     },
     onError: (error: any) => {
       const errCode: string = error?.response?.data.error.code;

@@ -148,10 +148,15 @@ export default function AuthContextProvider({ children }) {
     localStorage.setItem("accessToken", "");
   };
 
+  const updateUserProfile = (data: UserProfile) => {
+    setData(data);
+  };
+
   const value = {
     data,
     login,
     logout,
+    updateUserProfile,
     isAutheticated,
     isLoading,
     errCode,
