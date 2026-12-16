@@ -297,6 +297,20 @@ function ProfileInfo({
   );
 }
 
+export interface ProfileUpdates {
+  username: string;
+  firstName: string;
+  lastName: string;
+  gender: string;
+  bio: string;
+  notification: {
+    emailNotification: {
+      commentAndLikes: boolean;
+      orders: boolean;
+    };
+  };
+}
+
 function ProfileInfoEdit({
   user,
   setIsEditing,
@@ -320,6 +334,112 @@ function ProfileInfoEdit({
   const [avatar, setAvatar] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
 
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: ProfileUpdates) => {
+      const res = await callApi<null>({
+        endpoint: `/users/me`,
+        method: "patch",
+        body: data,
+      });
+
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("Profile updated successfully!", {
+        duration: 3000,
+        id: "profile-updated",
+        position: "top-center",
+      });
+
+      // Add invalidation later
+    },
+    onError: (error: any) => {
+      const errCode: string = error?.response?.data.error.code;
+
+      switch (errCode) {
+        case "VALIDATION_ERROR": {
+          const errorDetails = error?.response?.data?.error?.details;
+          const firstMessage = Object.values(errorDetails ?? {})[0] as
+            | string
+            | undefined;
+
+          toast.error(
+            firstMessage ?? "Some of your profile details are not valid.",
+            {
+              duration: 5000,
+              id: "profile-validation-error",
+              position: "top-center",
+            },
+          );
+          break;
+        }
+
+        default: {
+          toast.error("An error occurred while updating your profile.", {
+            duration: 5000,
+            id: "profile-update-error",
+            position: "top-center",
+          });
+          break;
+        }
+      }
+    },
+  });
+
+  function updateProfile() {
+    if (!username.trim()) {
+      toast.error("Username cannot be empty.", {
+        id: "profile-validation-error",
+        duration: 3000,
+        position: "top-center",
+      });
+      return;
+    }
+
+    if (!firstName.trim()) {
+      toast.error("First name cannot be empty.", {
+        id: "profile-validation-error",
+        duration: 3000,
+        position: "top-center",
+      });
+      return;
+    }
+
+    if (!lastName.trim()) {
+      toast.error("Last name cannot be empty.", {
+        id: "profile-validation-error",
+        duration: 3000,
+        position: "top-center",
+      });
+      return;
+    }
+
+    if (!["male", "female", "not-specified"].includes(gender)) {
+      toast.error("Gender must be male, female or not specified.", {
+        id: "profile-validation-error",
+        duration: 3000,
+        position: "top-center",
+      });
+      return;
+    }
+
+    const data: ProfileUpdates = {
+      username,
+      firstName,
+      lastName,
+      gender,
+      bio,
+      notification: {
+        emailNotification: {
+          commentAndLikes: commentAndLikesEnabled,
+          orders: ordersEnabled,
+        },
+      },
+    };
+
+    updateProfileMutation.mutate(data);
+  }
+
   return (
     <div className="bg-[#09192C] p-5 md:p-15 relative">
       <div
@@ -332,7 +452,11 @@ function ProfileInfoEdit({
         >
           Cancel
         </button>
-        <button className="w-fit py-1.5 px-4 bg-green-600  text-sm cursor-pointer">
+        <button
+          disabled={updateProfileMutation.isPending}
+          onClick={updateProfile}
+          className="w-fit py-1.5 px-4 bg-green-600  text-sm cursor-pointer disabled:cursor-not-allowed"
+        >
           Update
         </button>
       </div>
@@ -382,7 +506,7 @@ function ProfileInfoEdit({
           <input
             placeholder="Your username.."
             required
-            onChange={(e) => setUsername(e.target.value)}
+            onChange={(e) => setUsername(e.target.value.toLowerCase())}
             className="bg-white text-black p-2"
             type="text"
             value={username}
