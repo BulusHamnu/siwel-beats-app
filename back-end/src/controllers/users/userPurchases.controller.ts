@@ -10,15 +10,13 @@ import {
 } from "../../mappers/purchase.mappers.js";
 import { type Pagination } from "../responseInterface.js";
 
-/* Get user's purchases */
-export interface PurchasesResult {
-  purchases: PurchaseResponse[];
+interface PurchasesRes extends ApiResponse<PurchaseResponse[]> {
   pagination: Pagination;
 }
 
 export const getAllPurchases = async (
-  req: Request<{}, ApiResponse<PurchasesResult>, {}, {}>,
-  res: Response<ApiResponse<PurchasesResult>>,
+  req: Request<{}, PurchasesRes, {}, {}>,
+  res: Response<PurchasesRes>,
   next: NextFunction,
 ): Promise<void> => {
   try {
@@ -36,13 +34,11 @@ export const getAllPurchases = async (
     );
 
     const purchaseRes = toPurchasesRes(purchases);
-    const response: ApiResponse<PurchasesResult> = {
+    const response: PurchasesRes = {
       status: true,
       message: "Purchases retrieved successfully",
-      data: {
-        purchases: purchaseRes,
-        pagination,
-      },
+      data: purchaseRes,
+      pagination,
     };
 
     res.status(200).json(response);
