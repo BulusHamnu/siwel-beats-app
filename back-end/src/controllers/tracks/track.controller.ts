@@ -286,7 +286,7 @@ export async function retrieveTrackMedia(
 /* Download track files */
 export const downloadTrackFile = async (
   req: Request<{ id: string }, {}, {}, { type: string; license: string }>,
-  res: Response,
+  res: Response<ApiResponse<{ url: string }>>,
   next: NextFunction,
 ): Promise<void> => {
   try {
@@ -322,7 +322,13 @@ export const downloadTrackFile = async (
       },
     );
 
-    res.status(200).json({ url });
+    const response: ApiResponse<{ url: string }> = {
+      status: true,
+      message: "File downloaded successfully.",
+      data: { url },
+    };
+
+    res.status(200).json(response);
   } catch (error) {
     next(error);
   }
