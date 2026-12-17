@@ -27,7 +27,7 @@ export default function Favourites() {
   return (
     <main className="mx-4 md:mx-10 mb-5 text-white">
       <h1 className="page-label text-left">Favourites</h1>
-      <div className="p-5 text-white">
+      <section className="p-5 text-white">
         {error ? (
           <p className="p-5">Unable To Load Favourite Tracks.</p>
         ) : isLoading ? (
@@ -46,9 +46,12 @@ export default function Favourites() {
                     visible: { opacity: 1, y: 0 },
                     exit: { opacity: 0, y: -30 },
                   }}
-                  key={track._id}
+                  key={track._id || track.id}
                 >
-                  <TrackCard key={track._id} track={track} />
+                  <TrackCard
+                    key={track._id || track.id}
+                    track={{ ...track, _id: track._id || track.id! }}
+                  />
                 </motion.div>
               ))}
             </TracksContainer>
@@ -58,7 +61,7 @@ export default function Favourites() {
             <h2>You Haven’t Liked Any Tracks Yet.</h2>
           </div>
         )}
-      </div>
+      </section>
     </main>
   );
 }
