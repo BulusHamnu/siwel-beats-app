@@ -16,6 +16,7 @@ import OauthCallback from "./pages/callback";
 import Tracks from "./pages/tracks";
 import TrackDetails from "./pages/track";
 import Profile from "./pages/profile";
+import Favourites from "./pages/favourites";
 
 const queryClient = new QueryClient();
 
@@ -55,6 +56,7 @@ function App() {
                   {/* User Routes */}
                   <Route element={<UserRoutesGuard />}>
                     <Route path="/profile" element={<Profile />} />
+                    <Route path="/favourites" element={<Favourites />} />
                   </Route>
 
                   {/* Not found page */}
