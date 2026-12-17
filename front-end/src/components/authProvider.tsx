@@ -70,7 +70,7 @@ export default function AuthContextProvider({ children }) {
       return res.data;
       //
     } catch (error: any) {
-      setErrCode(error.response.data?.error.code);
+      setErrCode(error.response?.data?.error.code);
       setStatus("failed");
     } finally {
       setIsLoading(false);
@@ -131,6 +131,8 @@ export default function AuthContextProvider({ children }) {
 
     const role = data?.user.role;
     const domain = role === "admin" ? "admin" : "users";
+
+    if (errCode) return;
 
     const profile = await executeApiCall<UserProfile>("get", `/${domain}/me`);
     setData(profile);
