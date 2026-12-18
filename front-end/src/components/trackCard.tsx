@@ -3,7 +3,7 @@ import { formatAmount } from "../helpers/helpers";
 import usePlayer from "../hooks/usePlayer";
 import useLicenseModal from "../hooks/useLicenseModal";
 import { MoonLoader } from "react-spinners";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import callApi from "../lib/callApi";
 import toast from "react-hot-toast";
@@ -34,6 +34,7 @@ function TrackCard({ track }: { track: Track }) {
     usePlayer();
   const { showLicenseModal } = useLicenseModal();
   const navigate = useNavigate();
+  const location = useLocation();
 
   function toggleSong(songId: string) {
     if (isPlaying && currentSongId === songId) {
@@ -111,7 +112,11 @@ function TrackCard({ track }: { track: Track }) {
 
   return (
     <div
-      onClick={() => navigate(`/tracks/${track._id}`)}
+      onClick={() =>
+        navigate(`/tracks/${track._id}`, {
+          state: { from: location },
+        })
+      }
       className="border border-white max-w-100 w-full p-2 bg-[#4278B9] cursor-pointer rounded-lg min-h-full flex flex-col flex-nowrap place-self-center"
     >
       <div className="cover-image min-h-64 max-h-64 overflow-hidden relative flex-1">

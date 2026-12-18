@@ -1,6 +1,6 @@
 import Footer from "../components/footer";
 import Header from "../components/header";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { MoonLoader } from "react-spinners";
 import {
   Heart,
@@ -32,6 +32,7 @@ import toast from "react-hot-toast";
 /* Track Details Page */
 export default function TrackDetails() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { slug } = useParams();
   const { showLicenseModal } = useLicenseModal();
   const {
@@ -176,7 +177,13 @@ export default function TrackDetails() {
       <Header />
       <main className="flex flex-col flex-nowrap min-w-full ">
         <button
-          onClick={() => navigate("/tracks")}
+          onClick={() => {
+            const from = location.state?.from
+              ? location.state.from.pathname + location.state.from.search
+              : "/tracks";
+
+            navigate(from);
+          }}
           className="relative w-fit left-0 top-4 z-40 cursor-pointer px-5 py-2 text-lg font-bold text-white transition flex flex-row flex-nowrap items-center gap-0.5"
         >
           <ChevronLeft size={30} />

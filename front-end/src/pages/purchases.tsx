@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import type { Track } from "../components/trackCard";
 import usePlayer from "../hooks/usePlayer";
 import { MoonLoader } from "react-spinners";
@@ -52,6 +52,7 @@ function Purchase({
   setShowFileTypeSelector: (value: boolean) => void;
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const { playSong, isPlaying, isLoading, currentSongId, stopSong } =
     usePlayer();
@@ -110,7 +111,11 @@ function Purchase({
         </button>
         <button
           className="bg-[#04254D] p-3 w-full cursor-pointer disabled:cursor-not-allowed"
-          onClick={() => navigate(`/tracks/${purchase.track.id}`)}
+          onClick={() =>
+            navigate(`/tracks/${purchase.track.id}`, {
+              state: { from: location },
+            })
+          }
         >
           ViewTrack
         </button>
