@@ -3,12 +3,13 @@ import type { Track } from "../components/trackCard";
 import usePlayer from "../hooks/usePlayer";
 import { MoonLoader } from "react-spinners";
 import { Pause, Play, Download } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import callApi from "../lib/callApi";
 import { motion } from "motion/react";
 import TracksContainer from "../components/tracksContainer";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import PaginationCard from "../components/paginationCard";
 
 export interface PurchaseItem {
   track: Track;
@@ -126,7 +127,6 @@ function Purchase({
 
 /* Purchases Page */
 export default function Purchases() {
-  const [page] = useState(1);
   const [showFileTypeSelector, setShowFileTypeSelector] = useState(false);
   const [downloadDetails, setDownloadDetails] = useState<{
     trackId: string;
@@ -134,9 +134,11 @@ export default function Purchases() {
   } | null>(null);
   const [downloadFileType, setDownloadFileType] = useState<string | null>(null);
 
+  const [page, setPage] = useState(1);
+
   const {
     isLoading,
-    data: purchases,
+    data: res,
     error,
   } = useQuery({
     queryKey: ["purchases"],
@@ -148,7 +150,20 @@ export default function Purchases() {
 
       return res;
     },
+    placeholderData: keepPreviousData,
   });
+
+  /* Pagination */
+
+  const purchases = res?.data || [];
+  const totalPages = res?.pagination?.totalPage || 1;
+
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  }, [page]);
 
   const [downloadingTrack, setDownloadingTrack] = useState(false);
 
@@ -284,10 +299,10 @@ export default function Purchases() {
               <PurchaseCardSkeleton key={index} />
             ))}
           </TracksContainer>
-        ) : purchases && purchases.data && purchases.data.length > 0 ? (
+        ) : res && res.data && res.data.length > 0 ? (
           <>
             <TracksContainer>
-              {purchases.data.map((purchase: PurchaseItem) => (
+              {res.data.map((purchase: PurchaseItem) => (
                 <motion.div
                   variants={{
                     hidden: { opacity: 0, y: 30 },
@@ -310,6 +325,15 @@ export default function Purchases() {
           <div className="p-20">
             <h2>You Haven’t Purchased Any Tracks Yet.</h2>
           </div>
+        )}
+
+        {/* Pagination Card */}
+        {purchases && purchases.length > 0 && (
+          <PaginationCard
+            page={page}
+            totalPages={totalPages}
+            setPage={setPage}
+          />
         )}
       </section>
     </main>
