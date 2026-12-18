@@ -172,6 +172,71 @@ export default function TrackDetails() {
     },
   });
 
+  /* Add track to favourites */
+  const addToFavourites = useMutation({
+    mutationFn: async (body: any) => {
+      const res = await callApi<null>({
+        endpoint: "/users/me/favourites",
+        method: "post",
+        body,
+      });
+
+      return res.data;
+    },
+    onSuccess: () => {
+      toast.success("You added this track to your favourites.", {
+        duration: 5000,
+        id: "track-liked",
+        position: "top-center",
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ["favourites"],
+      });
+    },
+    onError: (error: any) => {
+      const errCode: string = error?.response?.data.error.code;
+
+      switch (errCode) {
+        case "FAVOURITE_ALREADY_EXISTS": {
+          toast.error("This track is already in your favourites.", {
+            duration: 5000,
+            id: "track-already-favourites",
+            position: "top-center",
+          });
+          break;
+        }
+
+        case "TRACK_NOT_FOUND": {
+          toast.error("Track not found. It may have been removed.", {
+            duration: 5000,
+            id: "track-not-found",
+            position: "top-center",
+          });
+          break;
+        }
+
+        case "AUTH_TOKEN_REQUIRED": {
+          toast.error("Please log in to add tracks to your favourites.", {
+            duration: 5000,
+            id: "auth-token-required",
+            position: "top-center",
+          });
+          break;
+        }
+
+        default: {
+          toast.error("Something went wrong. Please try again later.", {
+            duration: 5000,
+            id: "track-favourite-error",
+            position: "top-center",
+          });
+          break;
+        }
+      }
+    },
+  });
+
   return (
     <>
       <Header />
@@ -252,14 +317,17 @@ export default function TrackDetails() {
                 {/*  */}
                 <div className="bg-[#04254D] mt-3 flex flex-row flex-nowrap items-center justify-between p-2.5 px-4">
                   <div className="flex flex-row gap-4 items-center flex-nowrap">
-                    <span
+                    <button
+                      disabled={addToFavourites.isPending}
                       onClick={() => {
-                        window.alert("Not available yet.");
+                        addToFavourites.mutate({
+                          trackId: track._id,
+                        });
                       }}
-                      className="p-1 border border-white rounded cursor-pointer hover:bg-[#10458a] transition-colors duration-300"
+                      className="p-1 border border-white rounded cursor-pointer hover:bg-[#10458a] transition-colors duration-300 disabled:cursor-not-allowed"
                     >
                       <Heart size={20} />
-                    </span>
+                    </button>
                     <span
                       onClick={() => {
                         showLicenseModal(track);
