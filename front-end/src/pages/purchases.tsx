@@ -67,7 +67,7 @@ function Purchase({
   }
 
   return (
-    <div className="border border-white max-w-100 w-full p-2 bg-[#4278B9] cursor-pointer rounded-lg min-h-full flex flex-col flex-nowrap place-self-center">
+    <div className="border border-white max-w-100 w-full p-2 bg-[#4278B9] rounded-lg min-h-full flex flex-col flex-nowrap place-self-center">
       {/* Cover art */}
       <div className="cover-image min-h-64 max-h-64 overflow-hidden relative flex-1">
         <img
