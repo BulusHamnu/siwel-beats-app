@@ -251,7 +251,7 @@ function ProfileInfo({
           <span>
             <b>Bio</b>
           </span>
-          <span>{user.bio || "No bio yet."}</span>
+          <span className="text-left">{user.bio || "No bio yet."}</span>
         </div>
 
         {/* Notification Setting*/}
