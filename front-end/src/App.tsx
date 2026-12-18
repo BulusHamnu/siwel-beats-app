@@ -18,6 +18,7 @@ import TrackDetails from "./pages/track";
 import Profile from "./pages/profile";
 import Favourites from "./pages/favourites";
 import Purchases from "./pages/purchases";
+import UserProfile from "./pages/userProfile";
 
 const queryClient = new QueryClient();
 
@@ -53,6 +54,8 @@ function App() {
                   <Route path="/tracks" element={<Tracks />} />
                   <Route path="/tracks/:slug" element={<TrackDetails />} />
                   <Route path="/cart" element={<Cart />} />
+
+                  <Route path="/users/:slug" element={<UserProfile />} />
 
                   {/* User Routes */}
                   <Route element={<UserRoutesGuard />}>

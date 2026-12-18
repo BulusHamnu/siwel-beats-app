@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import callApi from "../lib/callApi";
 import toast from "react-hot-toast";
 import useAuth from "../hooks/useAuth";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export interface Comment {
   id: string;
@@ -86,6 +87,9 @@ export default function CommentItem({
   const [editCommentContent, setEditCommentContent] = useState("");
   const [showReplyBox, setShowReplyBox] = useState(false);
   const [replyContent, setReplyContent] = useState("");
+
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const {
     // isLoading,
@@ -468,7 +472,18 @@ export default function CommentItem({
     return (
       <div>
         <div className="bg-[#6EACDA]/5 grid grid-cols-[52px_1fr] p-3 gap-4 text-white mb-2">
-          <div className="size-13 rounded-full max-w-full overflow-hidden border border-white">
+          <div
+            onClick={() => {
+              if (user?.id === comment.user.id) {
+                return;
+              } else {
+                navigate(`/users/${comment.user.id}`, {
+                  state: { from: location },
+                });
+              }
+            }}
+            className={`size-13 rounded-full max-w-full overflow-hidden border border-white ${user?.id === comment.user.id ? "" : "cursor-pointer"}`}
+          >
             <img
               className="object-cover w-full h-full"
               src={comment.user.avatar || "/dp.jpeg"}
