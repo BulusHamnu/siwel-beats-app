@@ -9,7 +9,7 @@ This repository contains both backend and frontend code (frontend in progress).
 ## Project Structure
 
 - backend/ → Node.js API and core business logic
-- frontend/ → React frontend (in progress)
+- frontend/ → React frontend
 
 ## Backend Overview
 
@@ -107,5 +107,5 @@ Link: [Postman Documentation](https://documenter.getpostman.com/view/44782397/2s
 ## Current Project Status
 
 - Backend: actively in development
-- Frontend: not yet implemented
+- Frontend: actively in development
 - Payments: planned
