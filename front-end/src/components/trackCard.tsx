@@ -149,11 +149,13 @@ function TrackCard({ track }: { track: Track }) {
         </div>
         <div className="tags flex flex-row flex-wrap items-center gap-1">
           <p>Tags:</p>
-          {track.tags.map((tag, index) => (
-            <span className="text-gray-700 font-semibold" key={index}>
-              #{tag}
-            </span>
-          ))}
+          {track.tags && track.tags.length > 0
+            ? track.tags.map((tag, index) => (
+                <span className="text-gray-700 font-semibold" key={index}>
+                  #{tag}
+                </span>
+              ))
+            : ""}
         </div>
         <div className="bg-[#04254D] mt-auto flex flex-row flex-nowrap items-center justify-between p-2.5 px-4">
           <p className="text-lg">
